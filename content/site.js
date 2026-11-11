@@ -25,23 +25,29 @@ const SITE = {
      /assets again. If you change it, change Site:MediaOrigin in
      host/AbilitiesIndiaExpo.Web/appsettings.json to match, or the host's
      Content-Security-Policy blocks every picture on the site. */
-  /* SWITCHED OFF 11 Nov 2026, on request, so the pages carry LOCAL /assets URLs
-     and the site can be reviewed on localhost. This is also what every deploy so
-     far has actually shipped: the preview's CloudFront policy does not name the
-     bucket in img-src and has no media-src at all, so S3 URLs blank every photo
-     and stop the video on the live preview - proved in Chrome on 11 Nov 2026.
-     Until that policy is updated, '' is the only value that works live.
+  /* SWITCHED BACK ON 11 Nov 2026, after the blocker below was removed.
 
-     TO SWITCH BACK, once the CloudFront policy names the bucket, restore:
-         mediaBase: 'https://abilities-india-expo.s3.ap-south-1.amazonaws.com',
-     and set Site:MediaOrigin in host/AbilitiesIndiaExpo.Web/appsettings.json to
-     match. Nothing else needs touching - all 97 files are already in the bucket
-     and reachable, and s3-media-map.json still holds every folder mapping.
+     It had been set to '' because the preview's CloudFront response-headers
+     policy (aie-preview-headers, 0080409c-1560-4ac9-857f-a3ed7d227523) did not
+     name this bucket in img-src and had no media-src at all, so S3 URLs blanked
+     every photo and stopped the video on the live preview.
 
-     An empty default also ends the Visual Studio problem: its GenerateStaticSite
-     target runs the build WITHOUT AIE_MEDIA_BASE, so with an S3 default it would
-     silently rewrite dist/ with blocked URLs behind us. */
-  mediaBase: '',
+     That policy now carries both directives:
+         img-src   'self' data: <this bucket> <google translate hosts>
+         media-src 'self' <this bucket>
+     which matches what host/AbilitiesIndiaExpo.Web/Program.cs builds from
+     Site:MediaOrigin, so the .NET host and the CDN agree. Checked against the
+     live header, and 99 of 99 images plus the video render under it.
+
+     If images ever vanish on a deploy again, check that policy first - the URLs
+     themselves will look perfectly fine, and curl and a link check both pass,
+     because neither enforces CSP.
+
+     Visual Studio note: its GenerateStaticSite target runs the build WITHOUT
+     AIE_MEDIA_BASE, so it now writes S3 URLs into dist/. That is correct again
+     rather than dangerous, since the CDN serves them. Build with
+     AIE_MEDIA_BASE= for a fully self-contained local copy. */
+  mediaBase: 'https://abilities-india-expo.s3.ap-south-1.amazonaws.com',
   name: 'Abilities India Expo',
   edition: '2nd Edition',
   tagline: 'Transforming Disability into Ability Through Innovation, Inclusion and Opportunity',
