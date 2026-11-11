@@ -10,7 +10,7 @@ module.exports = function homeB(L) {
     'cultural-fest': ['flywings-1.webp', 'Performers with disabilities on stage at a cultural show'],
     'job-fair': ['job-fair.jpg', 'A candidate in a wheelchair handing his CV to a recruiter'],
     'accessible-tourism-fest': ['tourism-fest.jpg', 'Two wheelchair users raising their arms towards a sunset'],
-    'awards': ['flywings-2.webp', 'An achiever being honoured on stage'],
+    'awards': ['ai-awards.jpg', 'A man using a wheelchair receiving a trophy on stage from a presenter'],
     'short-film-fest': ['Film-show.webp', 'Audience watching a film screening'],
     'elderly-services': ['elderly-services-4.jpg', 'A caregiver supporting an elderly man as he walks'],
     'seminars': ['seminars.jpg', 'A speaker presenting at a seminar'],
@@ -42,25 +42,55 @@ module.exports = function homeB(L) {
   const body = `
 <!-- 1 · HERO -->
 <section class="phhero" aria-labelledby="hero-title" data-speak-section="Introduction">
+  ${/* hero-ai.jpg, restored at the client's request (10 Nov 2026).
+        It had been swapped for gallery-9.jpg, a 1st Edition photograph. The client asked for the
+        illustration back, so it is back - and it is the better picture technically: 1920x1074
+        against gallery-9's 1280x720, so it fills the hero band at full width without upscaling.
+        The visible "AI-generated illustrative image" chip stays REMOVED - that was a separate,
+        earlier instruction and this change does not undo it. The image is decorative
+        (aria-hidden), so it is never announced to a screen reader either way. */''}
   <div class="phhero__bg" aria-hidden="true">${img('hero-ai.jpg', '', { eager: true })}</div>
   <div class="wrap phhero__inner">
     <p class="edition-tag">${SITE.edition}</p>
     <h1 id="hero-title"><span class="h1-kicker">${nt(SITE.name)} 2026</span>Every ability has a place here.</h1>
-    <p class="lead">Multifaceted International Expo for People With Disabilities (Divyangjan) &amp; the Elderly.</p>
+    <p class="lead">${SITE.positioning.replace('&', '&amp;')}.</p>
     <ul class="hfacts hfacts--plain">
       <li>${icon('calendar-days')}<span><small>Dates</small><b>${ev.datesLabel}</b></span></li>
-      <li><a href="${ev.venue.mapUrl}" target="_blank" rel="noopener">${icon('map-pin')}<span><small>Venue · opens Google Maps</small><b>${nt(ev.venue.name)}, Bengaluru, Karnataka</b></span></a></li>
+      <li><a href="${ev.venue.mapUrl}" target="_blank" rel="noopener">${icon('map-pin')}<span><small>Venue<span class="sr-only"> · opens Google Maps in a new tab</span></small><b>${nt(ev.venue.name)}, Bengaluru, Karnataka${icon('external-link', 'hfacts__ext')}</b></span></a></li>
     </ul>
     <div class="hero__actions">
       <a class="btn btn--red btn--glow" href="/programs/">Register now ${icon('arrow-right')}</a>
       <a class="btn btn--white" href="/expo/">Explore programs</a>
     </div>
-    <p class="phhero__credit">AI-generated illustrative image</p>
   </div>
 </section>
 
-<!-- 2 · NUMBERS -->
-<section class="nband" aria-labelledby="nband-title">
+<!-- 1b · COUNTDOWN — its own band directly under the hero.
+     The figures are aria-hidden; the static sentence beside them is what a screen reader reads,
+     because a live region rewriting itself every second would talk over everything else. -->
+<section class="cdown" aria-labelledby="cdown-title" data-speak-section="Countdown to the expo">
+  <div class="wrap">
+    <div class="cdown__card" data-countdown="${SITE.event.startDate}T10:00:00+05:30">
+      <h2 id="cdown-title" class="sr-only">Time remaining until the expo opens</h2>
+      <p class="sr-only" data-cd-sr>The expo opens on ${SITE.event.datesLabel.split('–')[0].trim()} December 2026.</p>
+      <div class="cdown__hero" aria-hidden="true">
+        <b class="cdown__big" data-cd="days">—</b>
+        <span class="cdown__biglabel">Days<br>to go</span>
+      </div>
+      <ol class="cdown__grid" aria-hidden="true">
+        <li><span class="cdown__dial" data-ring="hours"><i></i><b data-cd="hours">—</b></span><small>Hours</small></li>
+        <li><span class="cdown__dial" data-ring="mins"><i></i><b data-cd="mins">—</b></span><small>Minutes</small></li>
+        <li><span class="cdown__dial" data-ring="secs"><i></i><b data-cd="secs">—</b></span><small>Seconds</small></li>
+      </ol>
+      <a class="btn btn--red cdown__cta" href="/programs/">Register now ${icon('arrow-right')}</a>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · NUMBERS — its own band. Four figures in a row divided by hairlines rather than four
+     outlined boxes: the boxes put a saturated border round every item and competed with each
+     other. The colour survives on the icon alone. -->
+<section class="nband" aria-labelledby="nband-title" data-speak-section="The expo in numbers">
   <h2 id="nband-title" class="sr-only">The expo in numbers</h2>
   <div class="wrap">
     <ul class="nband__list">
@@ -73,19 +103,42 @@ module.exports = function homeB(L) {
 <section class="motto-c" aria-labelledby="motto-title" data-speak-section="Our motto">
   <span class="motto-c__dot" aria-hidden="true"></span>
   <svg class="motto-c__arc" viewBox="0 0 200 120" aria-hidden="true" focusable="false"><path d="M10 10 C 20 110, 180 110, 190 10" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="14" stroke-linecap="round"/></svg>
-  <div class="wrap motto-c__in motto-c__in--pic">
-    <figure class="motto-c__pic">
-      <span class="motto-c__disc" aria-hidden="true"></span>
-      <img src="/assets/img/simon-george.png" alt="Simon George, Founder and Chairman, in his wheelchair" width="301" height="434" loading="lazy" decoding="async">
-      <figcaption><b>${nt('Simon George')}</b><span>Founder &amp; Chairman</span></figcaption>
-    </figure>
+  <div class="wrap motto-c__in">
     <div class="motto-c__txt">
       <h2 id="motto-title" class="motto-c__label">${icon('quote')} Our motto</h2>
       <blockquote>
-        <p>Empowering people with disabilities &amp; elderly people is the main objective of ${nt('Abilities India Expo')}. To take them out of the underprivileged and distressed life and help to start a new life.</p>
+        <p>${SITE.mottoLong.replace('Abilities India Expo', nt('Abilities India Expo'))}</p>
       </blockquote>
       <p class="motto-c__by">${nt('Simon George')} · Founder &amp; Chairman</p>
       <a class="btn btn--white" href="/about/">Our story ${icon('arrow-right')}</a>
+    </div>
+  </div>
+</section>
+
+<!-- 3b · BRAND AMBASSADOR — sits after the founder's motto, where the page is making its case
+     for who stands behind the expo, and before the visitor is asked to pick a path. -->
+<section class="sec sec--tight amb-strip" aria-labelledby="bp-title" data-speak-section="Brand Ambassador">
+  <div class="wrap amb-strip__in">
+    <figure class="amb-strip__pic">
+      ${img('boniface-prabhu-honours.webp', 'Four photographs of Boniface Prabhu: receiving the Padma Shri from former President Pranab Mukherjee, meeting former President Dr A. P. J. Abdul Kalam, shaking hands with Prime Minister Narendra Modi, and being greeted at an awards ceremony')}
+    </figure>
+    <div class="amb-strip__txt">
+      <p class="kicker kicker--amb">Brand Ambassador · ${SITE.name} 2026</p>
+      <h2 id="bp-title">Padma Shri ${nt('Boniface Prabhu')}</h2>
+      <p class="lead">Wheelchair Tennis World Champion</p>
+      <p>Quadriplegic since the age of four and refused a place at school, he went on to become World No. 1 in wheelchair tennis and to spend two decades campaigning for accessibility across India &mdash; alongside the Accessible India campaign and the Rights of Persons with Disabilities Act, 2016.</p>
+      <!-- Three verified credentials rather than more air: the column was taller than its content,
+           and space-between was spreading 44px between every element to cover the difference.
+           (No backticks in this comment: the whole block is a JS template literal.) -->
+      <ul class="amb-strip__creds">
+        <li>${icon('medal')}<span><b>Padma Shri</b>Government of India</span></li>
+        <li>${icon('trophy')}<span><b>World No. 1</b>Wheelchair tennis, 2006</span></li>
+        <li>${icon('users')}<span><b>Founder</b>Wheelchair Tennis Academy</span></li>
+      </ul>
+      <blockquote class="amb-strip__quote">
+        <p>Sports gave me a lot of joy. I have always been a dreamer — sports became the catalyst for my dreams.</p>
+      </blockquote>
+      <a class="btn" href="/ambassadors/">Meet our ambassadors ${icon('arrow-right')}</a>
     </div>
   </div>
 </section>
@@ -133,8 +186,8 @@ module.exports = function homeB(L) {
     <div>
       <p class="kicker">About the expo</p>
       <h2 id="intro-title">A milestone for people waiting for an opportunity.</h2>
-      <p>${nt('Abilities India Expo')} will be a milestone in the life of people with disabilities in India who are waiting for opportunities to overcome the limitations of their disability and to succeed in their lives. This expo will take care of elderly people and help them to find happiness in their life.</p>
-      <p>The latest assistive technologies, products, services, workshops, live events and online resources can help to overcome the limitations of disabilities and succeed. This expo will help them to enter the mainstream of the society and become self-sufficient.</p>
+      <p>${nt('Abilities India Expo')} will be a milestone in the life of persons with disabilities in India who are waiting for opportunities to overcome the limitations of their disability and to succeed in their lives. This expo will take care of elderly people and help them to find happiness in their life.</p>
+      <p>The latest assistive technologies, products, services, workshops, live events and online resources can help to overcome the limitations of disabilities and succeed. This expo will help them enter the mainstream of society and become self-sufficient.</p>
       <a class="btn" href="/about/">About Us ${icon('arrow-right')}</a>
     </div>
   </div>
@@ -155,7 +208,7 @@ module.exports = function homeB(L) {
 <section class="sec" aria-labelledby="partners-title" data-speak-section="Partners">
   <div class="wrap">
     <div class="sec-head"><div><p class="kicker">Exhibitors and partners</p><h2 id="partners-title">Partners of the 1st Edition</h2></div><a class="btn btn--line" href="/sponsors/">Associate with us · Become a sponsor ${icon('arrow-right')}</a></div>
-    <p class="partners__lead">${nt('Abilities India Expo')} provides you with an ideal platform to showcase and present your latest solutions, explore growth opportunities for your company in the lucrative Indian market, and connect with key buyers and professionals from various states. ${nt('Abilities India Expo')} 2026 is expected to be the premier event for people with disabilities in India and their caregivers and families. We look forward to your participation in ${nt('Abilities India Expo')} 2026 so that you can join us in our efforts to provide the best services and technologies to improve the lives of people with disabilities.</p>
+    <p class="partners__lead">${nt('Abilities India Expo')} provides you with an ideal platform to showcase and present your latest solutions, explore growth opportunities for your company in the lucrative Indian market, and connect with key buyers and professionals from various states. ${nt('Abilities India Expo')} 2026 is expected to be the premier event for persons with disabilities in India and their caregivers and families. We look forward to your participation in ${nt('Abilities India Expo')} 2026 so that you can join us in our efforts to provide the best services and technologies to improve the lives of persons with disabilities.</p>
     <ul class="partners partners--b">
       ${[['partner1.png', 'MSME Development & Facilitation Office, Government of India'], ['partner2.png', 'Kerala Startup Mission'], ['partner3.png', 'K-DISC'], ['partner4.png', 'K Chittilappilly Foundation'], ['partner5.png', 'NCPEDP'], ['partner6.png', 'Aster Medcity'], ['associate.jpg', 'Muthoot Finance']].map(([f, a]) => `<li>${img(f, a)}</li>`).join('\n      ')}
     </ul>
@@ -171,7 +224,7 @@ module.exports = function homeB(L) {
     </div>
     <ul class="pastfacts">
       <li>${icon('map-pin')}<span><small>Venue</small><b>Rajiv Gandhi Indoor Stadium, Kochi, Kerala, India</b></span></li>
-      <li>${icon('calendar-days')}<span><small>Date</small><b>Jan 31 – Feb 02, 2025</b></span></li>
+      <li>${icon('calendar-days')}<span><small>Date</small><b>31 January – 2 February 2025</b></span></li>
       <li>${icon('clock')}<span><small>Time</small><b>11 AM – 8 PM</b></span></li>
     </ul>
     <ul class="mosaic mosaic--tight">
@@ -214,8 +267,8 @@ module.exports = function homeB(L) {
 </section>`;
 
   return {
-    path: '/', title: `${SITE.name} 2026 | Disability & Assistive Technology Expo, Bengaluru — 20–22 Dec`,
-    description: 'India’s expo for people with disabilities and the elderly: assistive technology, jobs, culture and free support. 20–22 Dec 2026, KTPO Bengaluru.',
+    path: '/', title: `${SITE.name} 2026 | Disability Expo, Bengaluru`,
+    description: 'India’s expo for persons with disabilities and the elderly: assistive technology, jobs, culture and free support. 20–22 Dec 2026, KTPO Bengaluru.',
     ld: [L.eventLd({ url: SITE.baseUrl + '/' })], body,
   };
 };

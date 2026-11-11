@@ -32,8 +32,8 @@ module.exports = function pagesB4(L, pages) {
   if (ab) insertBefore(ab, '<section class="sec sec--lilac" aria-labelledby="tl-h">', `<section class="sec sec--peach" aria-labelledby="mi-h"><div class="wrap">
   <div class="sec-head sec-head--center"><div><p class="kicker">Why we exist</p><h2 id="mi-h">Our mission</h2></div></div>
   <ul class="khl">
-    <li class="t-red"><span class="khl__ic">${icon('target')}</span><h3>Mission</h3><p>Empowering people with disabilities and elderly people — taking them out of an underprivileged, distressed life and helping them start a new one.</p></li>
-    <li class="t-purple"><span class="khl__ic">${icon('eye')}</span><h3>Vision</h3><p>An India where people with disabilities join the mainstream of society and live self-sufficient lives.</p></li>
+    <li class="t-red"><span class="khl__ic">${icon('target')}</span><h3>Mission</h3><p>${SITE.motto}</p></li>
+    <li class="t-purple"><span class="khl__ic">${icon('eye')}</span><h3>Vision</h3><p>An India where persons with disabilities join the mainstream of society and live self-sufficient lives.</p></li>
     <li class="t-teal"><span class="khl__ic">${icon('building-2')}</span><h3>Organiser</h3><p>${SITE.organiser.name}, ${a.city}, ${a.region}. <a href="${SITE.organiser.url}" target="_blank" rel="noopener">walshal.com</a></p></li>
   </ul></div></section>
 `);
@@ -44,7 +44,7 @@ module.exports = function pagesB4(L, pages) {
   <div class="sec-head sec-head--center"><div><p class="kicker">Who to contact</p><h2 id="who-h">We can help with</h2></div></div>
   <ul class="khl">
     <li class="t-red"><span class="khl__ic">${icon('ticket')}</span><h3>Visiting</h3><p>Registration, timings and directions.</p></li>
-    <li class="t-purple"><span class="khl__ic">${icon('store')}</span><h3>Exhibiting</h3><p>Stalls, business meets and the MSME grant.</p></li>
+    <li class="t-purple"><span class="khl__ic">${icon('store')}</span><h3>Exhibiting</h3><p>${SITE.msmeGrantActive ? 'Stalls, business meets and the MSME grant.' : 'Stalls, zones and business meets.'}</p></li>
     <li class="t-teal"><span class="khl__ic">${icon('accessibility')}</span><h3>Access support</h3><p>Sign language, personal care and assistance.</p></li>
     <li class="t-amber"><span class="khl__ic">${icon('megaphone')}</span><h3>Sponsors & media</h3><p>Partnerships, interviews and press.</p></li>
   </ul></div></section>

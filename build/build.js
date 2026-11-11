@@ -20,7 +20,7 @@ const ev = SITE.event;
    ====================================================================== */
 const audiences = [
   ['accessibility', 't-red', 'A person with a disability', 'Technology, jobs, culture and free on-site support', '/visitors/#pwd'],
-  ['heart-pulse', 't-teal', 'A senior citizen', 'Elderly services, health and evening programmes', '/expo/elderly-services/'],
+  ['heart-pulse', 't-teal', 'A senior citizen', 'Elderly services, health and evening programs', '/expo/elderly-services/'],
   ['users', 't-purple', 'A family member or caregiver', 'Seminars, care services and support', '/visitors/#families'],
   ['briefcase', 't-purple', 'Looking for a job', 'Meet employers at the Job Fair', '/programs/job-seeker/'],
   ['building-2', 't-ink', 'An employer', 'Hire talent at the Job Fair', '/programs/employer/'],
@@ -40,8 +40,19 @@ add(require('./home-b')(L, FAQ)); // VERSION B home page
 /* ======================================================================
    PROGRAMS & REGISTRATION hub + 15 ticket pages
    ====================================================================== */
-const fixtureNote = TICKETS.some(x => x.fixture)
-  ? `<div class="notice" role="note">${icon('info')}<p><b>Preview data.</b> These categories come from the live website’s registration paths. Final names, prices and registration links will be loaded from the official Tickets99 configuration before launch.</p></div>` : '';
+/* The "Preview data" card that used to stand here is gone (organiser, 10 Nov 2026). It sat at the top
+   of /programs/ - the page the Register button in the header of all 50 pages points at - and told
+   every visitor that the category names, prices and registration links were provisional.
+
+   The warning it carried is real and still worth having, so it moves to the BUILD LOG rather than
+   disappearing: whoever runs the build is told the ticket data is still the development fixture set,
+   while visitors are not. Run `node tools/sync-tickets99.js --write` to replace the fixtures with the
+   organiser's own Tickets99 configuration and the line stops appearing. */
+if (TICKETS.some(x => x.fixture)) {
+  console.warn('  NOTE: ticket data is still the development fixture set (content/tickets.js).\n' +
+               '        Names, prices and booking links are NOT the organiser\'s confirmed Tickets99 list.\n' +
+               '        Sync before launch:  node tools/sync-tickets99.js --write');
+}
 add({ path: '/programs/', title: `Programs & Registration | ${SITE.name} 2026`,
   description: `All ${TICKETS.length} ways to take part in one event: visit, exhibit, Job Fair, Cultural and Short Film Fest, awards and more. 20–22 Dec 2026, KTPO Bengaluru.`,
   trail: [HOME, ['Programs & Registration']], ld: [L.eventLd()],
@@ -50,7 +61,6 @@ add({ path: '/programs/', title: `Programs & Registration | ${SITE.name} 2026`,
     trail: [HOME, ['Programs & Registration']] })}
 <section class="sec sec--tight">
   <div class="wrap">
-    ${fixtureNote}
     <form class="filters" role="search" aria-label="Filter registration categories" onsubmit="return false">
       <div class="filters__search">
         <label for="q">Search categories</label>
@@ -77,7 +87,7 @@ add({ path: '/programs/', title: `Programs & Registration | ${SITE.name} 2026`,
   <ol class="steps">
     <li><b>Choose</b> the category that fits you.</li>
     <li><b>Read</b> who it is for and whether it is free or paid.</li>
-    <li><b>Register</b> on Tickets99, our secure registration partner.</li>
+    <li><b>Register</b> with our secure registration partner.</li>
     <li><b>Pay</b> if the category is paid. Free categories skip this step.</li>
     <li><b>Get confirmation</b> with your e-ticket or QR code.</li>
   </ol>
@@ -91,22 +101,33 @@ TICKETS.forEach(tk => {
   const exps = EXPERIENCES.filter(e => e.tickets.includes(tk.slug));
   const related = TICKETS.filter(x => x !== tk && x.category === tk.category).slice(0, 3);
   const trail = [HOME, ['Programs & Registration', '/programs/'], [tk.name]];
-  add({ path: `/programs/${tk.slug}/`, title: `${tk.name} | ${SITE.name} 2026`,
+  add({ path: `/programs/${tk.slug}/`, title: tk.name.length > 38 ? tk.name : `${tk.name} | ${SITE.name} 2026`,
     description: `${tk.summary} Part of ${SITE.name} 2026, 20–22 Dec, KTPO Bengaluru.`.slice(0, 158),
     trail, ld: [L.eventLd({ url: `${SITE.baseUrl}/programs/${tk.slug}/` })],
     body: `${L.pageHero({ kicker: `${c.label} · part of ${nt(SITE.name)} 2026`, title: esc(tk.name), lead: esc(tk.summary), trail,
-      extra: `<div class="tmeta">${L.priceBadge(tk)}<span class="badge">${icon('calendar-days')} ${ev.datesLabel}</span><span class="badge">${icon('map-pin')} ${nt(ev.venue.short)}</span></div>` })}
+      /* The calendar and pin icons say what these two are to anyone who can see them. A listener
+         gets "20 – 22 December 2026. KTPO, Bengaluru." with nothing to say what either IS, which is
+         what the organiser heard when testing the read-aloud (10 Nov 2026). The labels below are
+         visually hidden, so the badges look the same, and they fix the same gap for a real screen
+         reader - the icon-only badge was never announced properly there either.
+         `speech-prefix` marks sr-only text that the read-aloud keeps (NOT `speak-label`,
+         which already names the read-aloud buttons own label and must stay unspoken); see assets/js/site.js. */
+      extra: `<div class="tmeta">${L.priceBadge(tk)}<span class="badge"><span class="sr-only speech-prefix">Event dates: </span>${icon('calendar-days')} ${ev.datesLabel}</span><span class="badge"><span class="sr-only speech-prefix">Location: </span>${icon('map-pin')} ${nt(ev.venue.short)}</span></div>` })}
 <section class="sec">
   <div class="wrap tdetail">
     <div class="prose">
-      ${tk.fixture ? `<div class="notice" role="note">${icon('info')}<p><b>Preview.</b> This category is based on the current website. The organiser will confirm the final name, price and details in Tickets99.</p></div>` : ''}
+      ${tk.fixture ? `<div class="notice" role="note">${icon('info')}<p><b>Preview.</b> This category is based on the current website. The organiser will confirm the final name and details before launch.</p></div>` : ''}
       <h2>Who should register</h2>
       <ul class="ticks">${tk.whoFor.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
       <h2>Highlights</h2>
       <ul class="ticks">${tk.highlights.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
       ${tk.eligibility ? `<h2>Eligibility</h2><p>${esc(tk.eligibility)}</p>` : ''}
-      <h2>Price and payment</h2>
-      <p>${tk.priceType === 'free' ? 'This category is free.' : tk.priceType === 'paid' ? `Price: ₹${tk.price}. Payment is taken securely on Tickets99 (UPI, cards and other methods offered there). GST, where applicable, is shown before you pay.` : 'The price is shown on the registration form before you pay.'}</p>
+      ${/* A category with no fee data of its own used to get a "Price and payment" section here. With
+            no amounts published that section only restated that the fee appears at registration, so
+            it is dropped for paid categories; a free one still says so, because that is information. */''}
+      ${L.FEES[tk.slug] ? (L.FEES[tk.slug].chooser ? L.passChooser(tk.slug) : L.feeBlock(tk.slug))
+        : (tk.priceType === 'free' ? '<h2>Price and payment</h2>\n      <p>This category is free.</p>' : '')}
+      ${L.termsBlock(tk)}
       ${exps.length ? `<h2>Related experiences</h2><ul class="links">${exps.map(e => `<li><a href="/expo/${e.slug}/">${e.name}</a></li>`).join('')}</ul>` : ''}
     </div>
     <aside class="regbox" id="register" aria-labelledby="reg-h">
@@ -116,9 +137,14 @@ TICKETS.forEach(tk => {
         <div><dt>Category</dt><dd>${esc(tk.name)}</dd></div>
         <div><dt>Dates</dt><dd>${ev.datesLabel}</dd></div>
         <div><dt>Venue</dt><dd>${nt(ev.venue.name)}, Bengaluru</dd></div>
-        <div><dt>Price</dt><dd>${L.priceBadge(tk)}</dd></div>
+        ${/* The Price row only appears when there is something to say: "Free". With no amounts
+              published, a paid category would otherwise print a row whose value is blank. The pass
+              chooser keeps its own link, because that is navigation, not a price — on the seminar
+              page it is how a visitor reaches the chooser from the Register panel. */''}
+        ${L.priceBadge(tk) ? `<div><dt>Price</dt><dd>${L.priceBadge(tk)}</dd></div>` : ''}
+        ${L.FEES[tk.slug] && L.FEES[tk.slug].chooser ? `<div><dt>Passes</dt><dd><a class="regbox__fees" href="#fees">Choose your pass</a><span class="regbox__chosen" data-pass-summary></span></dd></div>` : ''}
       </dl>
-      ${url ? L.registerAction(tk, { big: true }) + `<p class="regbox__note">You will continue on Tickets99, our registration partner.</p>`
+      ${url ? L.registerAction(tk, { big: true }) + `<p class="regbox__note">You will continue with our registration partner.</p>`
         : `<p class="status status--soon">${icon('clock')} Online registration opens soon.</p><p>To register your interest now, call or WhatsApp <a href="tel:${tel}">${SITE.contact.phone}</a> or email <a href="mailto:${SITE.contact.emails[0]}?subject=${encodeURIComponent('Registration interest: ' + tk.name)}">${SITE.contact.emails[0]}</a>.</p>`}
       <p class="regbox__help">${icon('accessibility')} Need support at the venue? Tell us when you register.</p>
     </aside>
@@ -129,20 +155,24 @@ ${related.length ? `<section class="sec sec--mist"><div class="wrap"><h2>Other $
 });
 
 /* Embedded checkout (only used when site.tickets99.mode === 'embed') */
-add({ path: '/register/', title: `Register | ${SITE.name} 2026`, description: `Register for ${SITE.name} 2026 on Tickets99.`, noindex: true,
+add({ path: '/register/', title: `Register | ${SITE.name} 2026`, description: `Register for ${SITE.name} 2026.`, noindex: true,
   trail: [HOME, ['Programs & Registration', '/programs/'], ['Register']],
-  body: `${L.pageHero({ title: 'Register', lead: 'Complete your registration below. It is handled securely by Tickets99.', trail: [HOME, ['Programs & Registration', '/programs/'], ['Register']] })}
+  body: `${L.pageHero({ title: 'Register', lead: 'Choose the category that matches what you want to do. Registration is handled securely by our registration partner.', trail: [HOME, ['Programs & Registration', '/programs/'], ['Register']] })}
 <section class="sec sec--tight"><div class="wrap">
   <div id="t99" data-tickets='${esc(JSON.stringify(TICKETS.map(x => ({ slug: x.slug, name: x.name, ti: x.ti }))))}' data-buy="${esc(SITE.tickets99.buyBase || '')}" data-origin="${esc(SITE.tickets99.embedOrigin || '')}">
-    <p class="status status--soon">${icon('clock')} Choose a category on <a href="/programs/">Programs &amp; Registration</a> to begin.</p>
+    ${CATEGORIES.map(c => `<section class="tgroup" aria-labelledby="rg-${c.id}">
+      <h2 id="rg-${c.id}" class="tgroup__h">${icon(c.icon)} ${c.label}</h2>
+      <div class="tgrid">${TICKETS.filter(x => x.category === c.id).map(x => L.ticketCard(x, 3)).join('')}</div>
+    </section>`).join('')}
   </div>
+  <p class="status">${icon('info')} Not sure which one fits? Call or WhatsApp <a href="tel:${tel}">${SITE.contact.phone}</a> and we can register with you.</p>
 </div></section>`,
 });
 
 /* ======================================================================
    EXPLORE THE EXPO hub + experience pages
    ====================================================================== */
-add({ path: '/expo/', title: `Explore the Expo — Fests, Job Fair, Awards & More | ${SITE.name} 2026`,
+add({ path: '/expo/', title: `Explore the Expo — Fests, Job Fair, Awards & Seminars`,
   description: 'Assistive Technology, Accessible Tourism, Medical Tourism, Shopping, Cultural and Short Film Fests, Job Fair, Business Meets, Awards, Seminars and Elderly Services.',
   trail: [HOME, ['Explore the Expo']],
   body: `${L.pageHero({ kicker: "What's on", title: 'Explore the Expo', lead: `Everything that happens at ${nt(SITE.name)} 2026 — all in one event, ${ev.datesLabel}.`, trail: [HOME, ['Explore the Expo']] })}
@@ -175,7 +205,7 @@ simple('/visitors/', 'Visitors', 'Who should visit Abilities India Expo 2026, wh
   { kicker: 'Plan your visit', lead: 'Persons with disabilities, senior citizens, families, professionals and organisations from many states will visit the expo.' },
   `<section class="sec"><div class="wrap prose-wide">
   <h2 id="pwd">If you have a disability</h2><p>Try assistive technology at the Assistive Technology Fest, meet employers at the Job Fair, enjoy the Cultural Fest every evening and use free on-site support — sign language interpreters, personal care, medical service and accessible restrooms.</p>
-  <h2 id="families">For families and caregivers</h2><p>Attend free seminars on planning for special-needs children, accessible home design, respite and home care, and explore services for elderly relatives.</p>
+  <h2 id="families">For families and caregivers</h2><p>Attend seminars on planning for special-needs children, accessible home design, respite and home care, and explore services for elderly relatives. Seminars need a VIP or Delegate pass; everything else in the halls is free to visit.</p>
   <h2>Who visits</h2>
   <div class="vgroups">
     <div><h3>People and families</h3><ul class="ticks"><li>Persons with disabilities, the elderly and their families</li><li>End users of disability products</li><li>Students, schools, colleges and universities</li></ul></div>
@@ -273,19 +303,12 @@ simple('/about/', 'About the Expo', 'About Abilities India Expo and its founder 
   </div>
 </div></section>`);
 
-simple('/ambassadors/', 'Ambassadors', 'Meet the ambassadors of Abilities India Expo, including Kerala playback singer and Gayatriveena artist Vaikom Vijayalakshmi.',
+/* Fallback definition only — pages-b.js replaces this page with the full two-ambassador layout. */
+simple('/ambassadors/', 'Ambassadors', 'Padma Shri Boniface Prabhu, wheelchair tennis world champion, is Brand Ambassador of Abilities India Expo 2026.',
   { kicker: 'Voices for ability', lead: 'People who champion the abilities of every person.' },
   `<section class="sec"><div class="wrap amb">
-  ${img('ambassador.jpg', 'Vaikom Vijayalakshmi smiling')}
-  <div><h2>Vaikom Vijayalakshmi</h2><p class="lead">Playback singer</p><p>Born on 7 October 1981, Vaikom Vijayalakshmi is a playback singer from Kerala and an expert in the rare musical instrument Gayatriveena. She received a special jury mention for her much-appreciated work in the 2013 film <i>Celluloid</i>.</p></div>
 </div></section>`);
 
-simple('/international-expo/', 'Abilities International Expo 2027', 'Abilities International Expo — planned for Pragati Maidan, New Delhi, in the last week of October 2027.',
-  { kicker: 'Planned · 2027', crumb: 'International Expo 2027', lead: 'The organiser plans an international expo for people with disabilities at Pragati Maidan, New Delhi, in the last week of October 2027.' },
-  `<section class="sec"><div class="wrap pbody">
-  <div class="prose"><h2>Pragati Maidan, New Delhi</h2><p>Pragati Maidan is a venue for large exhibitions and conventions in New Delhi.</p><p>${flag('Planned event — details subject to confirmation')}</p><p><a class="btn" href="/contact/">Register your interest ${icon('arrow-right')}</a></p></div>
-  <figure>${img('pragati-maidan.webp', 'Aerial view of the avenue leading to India Gate, New Delhi')}</figure>
-</div></section>`);
 
 simple('/gallery/', 'Gallery', 'Photo gallery from Abilities India Expo — moments from the 1st Edition in Kochi, with captions and descriptions for every image.',
   { kicker: 'Moments', lead: 'Highlights from the 1st Edition, Kochi 2025.' },
@@ -310,6 +333,12 @@ simple('/contact/', 'Contact', 'Contact Abilities India Expo — phone, WhatsApp
     <li>${icon('mail')}<span><b>Email</b>${SITE.contact.emails.map(e => `<a href="mailto:${e}">${e}</a>`).join('<br>')}</span></li>
     <li>${icon('map-pin')}<span><b>Address</b><address>${nt(SITE.organiser.name)},<br>${a.line},<br>${a.city} – ${a.postcode}, ${a.region}</address><a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent('Valamkottil Towers, Judgemukku, Kakkanad, Kochi 682021')}" target="_blank" rel="noopener">Open in Google Maps</a></span></li>
   </ul>
+  ${/* Without JavaScript this form used to do nothing at all: no action, no method, so pressing
+        "Send message" discarded whatever had been typed (audit, 10 Nov 2026). The <noscript> block
+        below gives that visitor a working route — the same address the form hands off to — instead
+        of a button that silently loses their message. The form itself is unchanged, so the
+        JavaScript path and its accessible validation behave exactly as before. */''}
+  <noscript><p class="notice" role="note">${icon('info')} This form needs JavaScript to open your email app. With JavaScript switched off, please email <a href="mailto:${SITE.contact.emails[0]}">${SITE.contact.emails[0]}</a> or call <a href="tel:${tel}">${SITE.contact.phone}</a> instead.</p></noscript>
   <form class="form" id="contact-form" novalidate data-mailto="${SITE.contact.emails[0]}">
     <p class="full kicker">Have questions?</p><h2 class="full">Send message</h2>
     <p class="full form__req">Fields marked <span aria-hidden="true">*</span><span class="sr-only">with an asterisk</span> are required.</p>
@@ -328,12 +357,12 @@ const policy = (p, title, crumb, body) => simple(p, title, `${title} of ${SITE.n
   `<section class="sec"><div class="wrap prose-wide">${body}</div></section>`, { noindex: true });
 policy('/privacy/', 'Privacy Policy', 'Privacy', `<div class="notice" role="note">${icon('info')}<p><b>Draft for the organiser’s legal review.</b> The current live policy wrongly says the site is hosted on Wix and must be replaced.</p></div>
 <h2>What this website collects</h2><p>This website does not use advertising or tracking cookies. If you change display options, your choices are stored only in your own browser (local storage) and are never sent to us.</p>
-<h2>Registration and payments</h2><p>Registrations and payments are handled by Tickets99, our registration partner, under its own privacy policy. ${flag('Link to Tickets99 privacy policy')}</p>
+<h2>Registration and payments</h2><p>Registrations and payments are handled by our registration partner, under its own privacy policy. ${flag('Name the registration partner and link its privacy policy')}</p>
 <h2>Fonts and maps</h2><p>Fonts are loaded from Google Fonts, and venue links open Google Maps. ${flag('Organiser to decide whether to self-host fonts')}</p>
 <h2>Translation</h2><p>Where pages are machine-translated, only the website’s own published text is sent to Google Cloud Translation when the site is built. Text you type into forms is never sent for translation.</p>
 <h2>Contact</h2><p>${SITE.organiser.name}, ${a.line}, ${a.city} – ${a.postcode}. Email <a href="mailto:${SITE.contact.emails[1]}">${SITE.contact.emails[1]}</a>.</p>`);
 policy('/terms/', 'Terms & Conditions', 'Terms', `<div class="notice" role="note">${icon('info')}<p><b>Awaiting organiser-approved text.</b> The live terms are dated 26 July 2023 and refer to the previous website.</p></div><p>${flag('Organiser / legal to supply')}</p>`);
-policy('/refund/', 'Refund Policy', 'Refund policy', `<p>Summary of the organiser’s current refund policy for event tickets. ${flag('Organiser to confirm it still applies to Tickets99 registrations')}</p>
+policy('/refund/', 'Refund Policy', 'Refund policy', `<p>Summary of the organiser’s current refund policy for event tickets. ${flag('Organiser to confirm it still applies to the 2026 registrations')}</p>
 <ol class="steps steps--plain"><li><b>No refunds.</b> All ticket sales are final and are not refunded, including when a ticket holder cannot attend.</li><li><b>Transfers allowed.</b> You may transfer your ticket to another person. Tell the organiser the new attendee’s details.</li><li><b>If the event is cancelled,</b> all ticket holders are informed by email.</li><li><b>Accessibility.</b> The organiser is committed to an inclusive event. Please share your access needs in advance.</li></ol>`);
 
 simple('/accessibility-statement/', 'Accessibility Statement', 'Accessibility statement for the Abilities India Expo website — standards, features, known limitations and how to report a problem.',
@@ -343,7 +372,7 @@ simple('/accessibility-statement/', 'Accessibility Statement', 'Accessibility st
   <h2>What we have done</h2>
   <ul class="ticks"><li>Semantic structure: one main heading per page, landmarks and a working “Skip to main content” link.</li><li>Every feature works with a keyboard, with a clearly visible focus indicator.</li><li>Text contrast meets WCAG AA; colour is never the only way information is shown.</li><li>Pages reflow at 400% zoom and support 200% text size.</li><li>Forms have visible labels, clear errors and helpful instructions.</li><li>We respect your device’s reduced-motion setting.</li><li>Optional display settings: text size, contrast, spacing, underlined links and a simplified view.</li></ul>
   <h2>Known limitations</h2>
-  <ul class="ticks"><li>Registration and payment take place on Tickets99. Its forms and payment providers are tested separately; see the QA report.</li><li>Some partner logos and older photos are awaiting full descriptions.</li><li>Languages other than English are in preparation.</li></ul>
+  <ul class="ticks"><li>Registration and payment take place with our registration partner. Its forms and payment providers are tested separately; see the QA report.</li><li>Some partner logos and older photos are awaiting full descriptions.</li><li>Languages other than English are in preparation.</li></ul>
   <h2>Report a problem</h2><p>If anything on this website is hard to use, tell us: call <a href="tel:${tel}">${SITE.contact.phone}</a> or email <a href="mailto:${SITE.contact.emails[0]}">${SITE.contact.emails[0]}</a>. We will respond and help you register another way.</p>
 </div></section>`);
 
@@ -363,8 +392,48 @@ require('./pages-b5')(L, pages); // live-site parity: registration form details,
 fs.rmSync(DIST, { recursive: true, force: true });
 const copyDir = (src, dst) => { fs.mkdirSync(dst, { recursive: true }); for (const f of fs.readdirSync(src)) { const s = path.join(src, f), d = path.join(dst, f); fs.statSync(s).isDirectory() ? copyDir(s, d) : fs.copyFileSync(s, d); } };
 copyDir(path.join(L.ROOT, 'assets'), path.join(DIST, 'assets'));
-/* fonts.css is inlined at the top of the single stylesheet (one request, no third-party font host) */
-fs.writeFileSync(path.join(DIST, 'assets/css/site.css'), fs.readFileSync(path.join(L.ROOT, 'assets/fonts/fonts.css'), 'utf8') + '\n' + fs.readFileSync(path.join(L.ROOT, 'assets/css/site.css'), 'utf8'));
+/* fonts.css is inlined at the top of the single stylesheet (one request, no third-party font host).
+   The sheet is minified because low-end phones spend real time parsing it: the stylesheet carries
+   several rounds of override blocks and is ~230 KB unminified. Comment-stripping and whitespace
+   collapsing only — no rule rewriting, so the cascade is untouched. */
+const minifyCss = (css) => {
+  /* One left-to-right pass, because comments and strings can hide each other: an apostrophe inside a
+     comment ("Google's") must not open a string, and a /* inside a string must not open a comment.
+     Strings and url() payloads are parked so the whitespace pass cannot touch them — one cursor rule
+     carries an inline SVG, and content:" \2713" depends on its space surviving. */
+  const kept = [];
+  let out = '', i = 0;
+  const n = css.length;
+  while (i < n) {
+    const c = css[i];
+    if (c === '/' && css[i + 1] === '*') { const e = css.indexOf('*/', i + 2); i = e < 0 ? n : e + 2; continue; }
+    if (c === '"' || c === "'") {
+      let j = i + 1;
+      while (j < n && css[j] !== c) j += css[j] === '\\' ? 2 : 1;
+      out += `\u0000${kept.push(css.slice(i, Math.min(j + 1, n))) - 1}\u0000`;
+      i = j + 1; continue;
+    }
+    if ((c === 'u' || c === 'U') && /^url\(/i.test(css.slice(i, i + 4))) {
+      const e = css.indexOf(')', i);
+      if (e > -1) { out += `\u0000${kept.push(css.slice(i, e + 1)) - 1}\u0000`; i = e + 1; continue; }
+    }
+    out += c; i++;
+  }
+  return out
+    .replace(/\s+/g, ' ')                      // runs of whitespace -> one space
+    .replace(/\s*([{};,>])\s*/g, '$1')         // padding around block/selector punctuation
+    .replace(/;\}/g, '}')                      // trailing semicolon before a close brace
+    .trim()
+    .replace(/\u0000(\d+)\u0000/g, (m, k) => kept[+k]);
+};
+/* A minifier that silently eats rules would ship an unstyled site, so fail the build instead. */
+const braces = (s) => (s.match(/\{/g) || []).length;
+const cssSrc = fs.readFileSync(path.join(L.ROOT, 'assets/fonts/fonts.css'), 'utf8') + '\n' + fs.readFileSync(path.join(L.ROOT, 'assets/css/site.css'), 'utf8');
+const cssMin = minifyCss(cssSrc);
+if (braces(cssMin) !== braces(cssSrc.replace(/\/\*[\s\S]*?\*\//g, ''))) {
+  throw new Error(`CSS minify dropped rules: ${braces(cssSrc)} blocks in, ${braces(cssMin)} out. Shipping this would unstyle the site.`);
+}
+fs.writeFileSync(path.join(DIST, 'assets/css/site.css'), cssMin);
 fs.rmSync(path.join(DIST, 'assets/fonts/fonts.css'));
 
 for (const p of pages) {
@@ -406,4 +475,13 @@ for (const lg of L.LANGS.filter(l => l.code !== 'en' && l.published)) {
 const zlib = require('zlib');
 const walk = (d) => fs.readdirSync(d).flatMap(f => { const p = path.join(d, f); return fs.statSync(p).isDirectory() ? walk(p) : [p]; });
 walk(DIST).filter(f => /.(html|css|js|xml|txt|json|svg)$/.test(f)).forEach(f => { const buf = fs.readFileSync(f); fs.writeFileSync(f + '.gz', zlib.gzipSync(buf, { level: 9 })); fs.writeFileSync(f + '.br', zlib.brotliCompressSync(buf)); });
+/* Pictures that are not in the S3 bucket. They still work - mediaUrl() leaves
+   them on their local /assets path - but they are served from the site's own
+   files rather than the picture bucket, which is almost never intended. */
+if (L.MEDIA_UNMAPPED && L.MEDIA_UNMAPPED.size) {
+  console.log(`  WARNING: ${L.MEDIA_UNMAPPED.size} picture(s) are not in the S3 bucket and are still served locally:`);
+  [...L.MEDIA_UNMAPPED].sort().forEach(f => console.log(`    ${f}`));
+  console.log('    Upload them to s3://abilities-india-expo/<folder>/ then: node tools/refresh-media-map.js');
+}
+
 console.log(`Built ${pages.length} pages -> dist/`);

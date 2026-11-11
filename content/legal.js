@@ -13,6 +13,11 @@ module.exports = {
      "When you visit the Site, we automatically collect certain information about your device, including information about your web browser, IP address, time zone, and some of the cookies that are installed on your device. Additionally, as you browse the Site, we collect information about the individual web pages or products that you view, what websites or search terms referred you to the Site, and information about how you interact with the Site. We refer to this automatically-collected information as “Device Information.”",
      "We collect Device Information using the following technologies:",
      "– “Cookies” are data files that are placed on your device or computer and often include an anonymous unique identifier. For more information about cookies and how to disable cookies, visit http://www.allaboutcookies.org.",
+     /* Restored 10 Nov 2026 from https://abilitiesindiaexpo.com/privacy-policy/ — verbatim, in the
+        live site's own order (Cookies, then Log files, then Web beacons). The 10 Nov audit found it
+        absent from the preview; it describes what the Site logs, so its removal changed what the
+        policy discloses. Do not reword: the live page is the source of truth for legal text. */
+     "– “Log files” track actions occurring on the Site, and collect data, including your IP address, browser type, Internet service provider, referring/exit pages, and date/time stamps.",
      "– “Web beacons,” “tags,” and “pixels” are electronic files used to record information about how you browse the Site.",
      "Additionally, when you make a purchase or attempt to make a purchase through the Site, we collect certain information from you, including your name, billing address, shipping address, payment information (including credit card numbers, debit card numbers, and UPI ids), email address, and phone number. We refer to this information as “Order Information.”",
      "When we talk about “Personal Information” in this Privacy Policy, we are talking about both Device Information and Order Information."
@@ -24,6 +29,11 @@ module.exports = {
      "We generally collect the order information to fulfil any orders placed through the Site (including processing your payment information, arranging for shipping, and providing you with invoices and/or order confirmations). Additionally, we use this Order Information to Communicate with you; Screen our orders for potential risk or fraud; and, When in line with the preferences you have shared with us, provide you with information or advertising relating to our products or services.",
      "We use the Device Information that we collect to help us screen for potential risk and fraud (in particular, your IP address) and, more generally, to improve and optimize our Site (for example, by generating analytics about how our customers browse and interact with the Site, and to assess the success of our marketing and advertising campaigns).",
      "Our website is hosted on the Wix.com platform. Wix.com provides us with an online platform that allows us to sell our products and services to you. Your data may be stored through Wix.com’s data storage, databases and the general Wix.com applications. They store your data on secure servers behind a firewall.",
+     /* Restored 10 Nov 2026 from https://abilitiesindiaexpo.com/privacy-policy/ — verbatim, and in
+        the live site's own position: immediately after the Wix hosting paragraph and before the
+        Google Analytics sentence. The 10 Nov audit found it absent from the preview; it describes
+        how card payments are secured. Do not reword. */
+     "All direct payment gateways offered by Wix.com and used by our company adhere to the standards set by PCI-DSS as managed by the PCI Security Standards Council, which is a joint effort of brands like Visa, MasterCard, American Express and Discover. PCI-DSS requirements help ensure the secure handling of credit card information by our store and its service providers.",
      "We also use Google Analytics to help us understand how our customers use the Site–you can read more about how Google uses your Personal Information here: https://www.google.com/intl/en/policies/privacy/. You can also opt out of Google Analytics here: https://tools.google.com/dlpage/gaoptout.",
      "Finally, we may also share your Personal Information to comply with applicable laws and regulations, to respond to a subpoena, search warrant or other lawful requests for information we receive, or to otherwise protect our rights."
     ]
@@ -82,13 +92,13 @@ module.exports = {
  "refund": {
   "title": "Refund Policy for Walshal Abilities And Assistive Technologies Private Limited - Event Ticket Sales:",
   "intro": [
-   "Thank you for purchasing a ticket for our event organized by Walshal Abilities And Assistive Technologies Private Limited. We appreciate your support and participation in our event. Before you proceed with your purchase, we would like to inform you of our refund policy, which is as follows:"
+   "Thank you for purchasing a ticket for our event organised by Walshal Abilities And Assistive Technologies Private Limited. We appreciate your support and participation in our event. Before you proceed with your purchase, we would like to inform you of our refund policy, which is as follows:"
   ],
   "sections": [
    [
     "No Refund Policy",
     [
-     "All ticket sales are final, and no refunds will be granted under any circumstances. This includes situations where the ticket holder cannot attend the event, regardless of the reason. We understand that unexpected events may arise, but as a company committed to positively impacting the lives of persons with disabilities, we rely on your contribution to achieve our goals and organize successful events."
+     "All ticket sales are final, and no refunds will be granted under any circumstances. This includes situations where the ticket holder cannot attend the event, regardless of the reason. We understand that unexpected events may arise, but as a company committed to positively impacting the lives of persons with disabilities, we rely on your contribution to achieve our goals and organise successful events."
     ]
    ],
    [
@@ -116,7 +126,7 @@ module.exports = {
  },
  "terms": {
   "intro": [
-   "Effective Date: July 26, 2023",
+   "Effective Date: 5 November 2026",
    "Website Covered: https://www.abilitiesindiaexpo.com/",
    "THE AGREEMENT: The use of this website and services on this website provided by Walshal Abilities And Assistive Technologies Pvt Ltd (hereinafter referred to as “Owner”) are subject to the following Terms & Conditions (hereinafter the Terms of Service”), all parts and sub parts of which are specifically incorporated by reference here together with the Privacy Policy. Following are the Terms of Service governing your use of https://www.abilitiesindiaexpo.com/ (the “Website”), all pages on the Website and any services provided by or on this Website (“Services”)",
    "By accessing either directly or through a hyperlink, the Website, and/ or purchasing something from us, you engage in our “Service” and agree to be bound by the Terms of Service including those additional terms and conditions and policies referenced herein and/or available by hyperlink. These Terms of Service apply to all users of the site, including without limitation vendors, buyers, customers, merchants, browser and/ or contributors of content. You acknowledge and agree that the Website may use your personal information in the manner described in our Privacy Policy which sets forth how information collected about you is collected, used and stored."
@@ -270,7 +280,7 @@ module.exports = {
      "b) JURISDICTION, VENUE & GOVERNING LAW: Through Your use of the Website or Services, You agree that the laws of India shall govern any matter or dispute relating to or arising out of these Terms of Service, as well as any dispute of any kind that may arise between You and the Owner, with the exception of its conflict of law provisions. In case any litigation specifically permitted under these Terms of Service is initiated, the Parties agree to submit to the exclusive jurisdiction of the courts at Kerala, India. The Parties agree that this choice of law, venue, and jurisdiction provision is not permissive, but rather mandatory in nature. You hereby waive the right to any objection of venue, including assertion of the doctrine of forum non conveniens or similar doctrine.",
      "c) SEVERABILITY: If any part or sub part of these Terms of Service is held invalid or unenforceable by a court of law or competent arbitrator, the remaining parts and sub parts will be enforced to the maximum extent possible. In such condition, the remainder of these Terms of Service shall continue in full force",
      "d) NO WAIVER: In the event that We fail to enforce any provision of these Terms of Service, this shall not constitute a waiver of any future enforcement of that provision or of any other provision. Waiver of any part or sub part of these Terms of Service will not constitute a waiver of any other part or sub part.",
-     "e) HEADINGS FOR CONVENIENCE ONLY: Headings of parts and sub parts under these Terms of Service are for convenience and organization, only Headings shall not affect the meaning of any provisions of these Terms of Service",
+     "e) HEADINGS FOR CONVENIENCE ONLY: Headings of parts and sub parts under these Terms of Service are for convenience and organisation, only Headings shall not affect the meaning of any provisions of these Terms of Service",
      "f) NO AGENCY, PARTNERSHIP OR JOINT VENTURE: No agency, partnership, or joint venture has been created between the Parties as a result of these Terms of Service No Party has an authority to bind the other to third parties",
      "g) ELECTRONIC COMMUNICATIONS PERMITTED: Electronic communications are permitted to both Parties under these Terms of Service, including email or fax. For any questions or concerns, please email Us at the following address abilitiesindiaexpo@gmail.com"
     ]

@@ -45,7 +45,7 @@ ${help}` });
     notice: '<b>Draft for the organiser’s legal review.</b> The current live policy wrongly says the site is hosted on Wix and must be replaced.',
     sections: [
       ['eye-off', 'What this website collects', '<p>No advertising or tracking cookies. If you change display options, your choices stay only in your own browser and are never sent to us.</p>'],
-      ['ticket', 'Registration and payments', `<p>Registrations and payments are handled by Tickets99, our registration partner, under its own privacy policy. ${flag('Link to Tickets99 privacy policy')}</p>`],
+      ['ticket', 'Registration and payments', `<p>Registrations and payments are handled by our registration partner, under its own privacy policy. ${flag('Name the registration partner and link its privacy policy')}</p>`],
       ['map', 'Maps and translation', '<p>Venue links open Google Maps. When you choose another language, the page text is translated by Google. Text you type into forms is never sent for translation.</p>'],
       ['mic', 'Voice and read-aloud', '<p>Read-aloud uses your device’s own voice. Voice commands use your browser’s speech service and only run when you press the microphone button.</p>'],
       ['mail', 'Contact us', `<p>${SITE.organiser.name}, ${a.line}, ${a.city} – ${a.postcode}. Email <a href="mailto:${SITE.contact.emails[1]}">${SITE.contact.emails[1]}</a>.</p>`],
@@ -60,13 +60,13 @@ ${help}` });
       ['copyright', 'Our content', `<p>The website and its content belong to ${SITE.organiser.name}, including copyrights, trademarks and other rights.</p>`],
       ['shield-check', 'Fair use', '<p>Do not use the website for anything unlawful — including harassment, fraud, violating anyone’s rights, or spreading harmful software.</p>'],
       ['ban', 'Right to refuse service', '<p>The organiser may refuse service to anyone, at any time, where needed.</p>'],
-      ['ticket', 'Registrations', '<p>Registrations and payments are handled by Tickets99. Please read the <a href="/refund/">refund policy</a> before you pay.</p>'],
+      ['ticket', 'Registrations', '<p>Registrations and payments are handled by our registration partner. Please read the <a href="/refund/">refund policy</a> before you pay.</p>'],
     ] });
 
   /* ---------- Refund ---------- */
   policyPage({ path: '/refund/', title: 'Refund Policy', crumb: 'Refund policy', kicker: 'Policy', lead: 'What happens if you cannot attend, or plans change.',
     desc: `Refund policy for ${SITE.name} event tickets: no refunds, ticket transfers allowed, and what happens if the event is cancelled.`,
-    notice: `Summary of the organiser’s current refund policy. ${flag('Organiser to confirm it still applies to Tickets99 registrations')}`,
+    notice: `Summary of the organiser’s current refund policy. ${flag('Organiser to confirm it still applies to the 2026 registrations')}`,
     sections: [
       ['ban', 'No refunds', '<p>All ticket sales are final and are not refunded — including when a ticket holder cannot attend.</p>'],
       ['repeat', 'Transfers are allowed', '<p>You can transfer your ticket to another person. Just tell the organiser the new attendee’s details.</p>'],
@@ -81,7 +81,7 @@ ${help}` });
     sections: [
       ['badge-check', 'Our standard', `<p>We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA. ${flag('Statement to be finalised after independent testing')}</p>`],
       ['list-checks', 'What we have built in', '<ul class="ticks"><li>One clear heading per page and a working “Skip to main content” link.</li><li>Everything works with a keyboard, with a clearly visible focus.</li><li>Strong text contrast; colour is never the only signal.</li><li>Pages reflow at 400% zoom and support larger text.</li><li>Accessibility Tools, read aloud, voice commands and six languages on every page.</li><li>Your device’s “reduce motion” setting is respected.</li></ul>'],
-      ['triangle-alert', 'Known limits', '<ul class="ticks"><li>Registration and payment happen on Tickets99, which is tested separately.</li></ul>'],
+      ['triangle-alert', 'Known limits', '<ul class="ticks"><li>Registration and payment happen with our registration partner, which is tested separately.</li></ul>'],
       ['message-circle', 'Report a problem', `<p>If anything is hard to use, tell us: call <a href="tel:${tel}">${SITE.contact.phone}</a> or email <a href="mailto:${SITE.contact.emails[0]}">${SITE.contact.emails[0]}</a>. We will help you register another way.</p>`],
     ] });
 };

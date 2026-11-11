@@ -7,6 +7,14 @@
  *  4. Internal link check: every same-origin href resolves (HTTP 200)
  *  5. Page hygiene: exactly one <h1>, <html lang>, <title>, meta description, canonical
  * Writes qa/reports/qa-report.json and prints a summary. Uses the locally installed Chrome (playwright-core).
+ *
+ * NOTE (fixed 7 Nov 2026): every colour and geometry assertion runs only AFTER settle(), below.
+ * site.js applies the scroll-reveal effects (data-fx) through an IntersectionObserver, so on a page
+ * that has just loaded those elements are still mid-animation. Asserting then produced 826 phantom
+ * colour-contrast nodes across 34 pages (text caught mid-fade reads as #fdfdfd on #ffffff, 1.01:1)
+ * and 10 phantom reflow failures (elements mid-slide under data-fx="from-right" read as overflowing,
+ * while document.scrollWidth was never actually wider than the viewport). Both counts are 0 once the
+ * animations finish. Do not assert before settle() — it makes the whole report meaningless.
  */
 const fs = require('fs');
 const path = require('path');
@@ -14,6 +22,24 @@ const { chromium } = require('playwright-core');
 const BASE = process.env.QA_BASE || 'http://localhost:5310';
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const PAGES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'dist', 'pages.json'), 'utf8')).map(p => p.path);
+
+/* Scroll the whole page so every IntersectionObserver reveal fires, then wait for the finite CSS
+   animations to finish (capped, so an intentionally infinite decorative animation cannot hang QA). */
+async function settle(page) {
+  await page.evaluate(async () => {
+    const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const h = document.body.scrollHeight;
+    for (let y = 0; y < h; y += 400) { window.scrollTo(0, y); await frame(); }
+    window.scrollTo(0, 0);
+    await frame();
+    const finite = (document.getAnimations ? document.getAnimations() : []).filter(a => {
+      try { return a.playState === 'running' && a.effect && a.effect.getTiming().iterations !== Infinity; }
+      catch (e) { return false; }
+    });
+    const cap = new Promise(r => setTimeout(r, 3000));
+    await Promise.race([Promise.all(finite.map(a => a.finished.catch(() => {}))), cap]);
+  });
+}
 
 (async () => {
   const browser = await chromium.launch({ channel: 'chrome' });
@@ -25,6 +51,7 @@ const PAGES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'dist', 'pag
     const page = await ctx.newPage();
     for (const p of PAGES) {
       await page.goto(BASE + p, { waitUntil: 'networkidle' });
+      await settle(page);
       await page.addScriptTag({ content: AXE });
       const res = await page.evaluate(async () => {
         const r = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } });
@@ -55,6 +82,7 @@ const PAGES = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'dist', 'pag
   const rp = await rctx.newPage();
   for (const p of PAGES) {
     await rp.goto(BASE + p, { waitUntil: 'networkidle' });
+    await settle(rp);
     const r = await rp.evaluate(() => {
       const w = document.documentElement.clientWidth;
       const off = [...document.querySelectorAll('main *')].filter(e => { const b = e.getBoundingClientRect(); return b.width && b.right > w + 1 && !e.closest('.table-wrap, [aria-hidden=true]'); }).slice(0, 3).map(e => e.tagName.toLowerCase() + '.' + String(e.className).split(' ')[0]);

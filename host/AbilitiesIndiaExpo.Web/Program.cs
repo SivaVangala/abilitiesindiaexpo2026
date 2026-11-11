@@ -1,10 +1,13 @@
 // Abilities India Expo — static host. Serves the generated site (dist/) with compression, caching,
 // security headers, the 404 page and 301 redirects from the old WordPress URLs.
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.ResponseCompression;
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.FileProviders;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddResponseCompression(o => { o.EnableForHttps = true; o.Providers.Add<BrotliCompressionProvider>(); o.Providers.Add<GzipCompressionProvider>(); });
+// gzip only: Chrome rejected the dynamic Brotli stream for /accessibility-statement/ (ERR_CONTENT_DECODING_FAILED, page never loaded).
+builder.Services.AddResponseCompression(o => { o.EnableForHttps = true; o.Providers.Add<GzipCompressionProvider>(); });
 
 var app = builder.Build();
 var root = Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, app.Configuration["Site:Root"] ?? "../../dist"));
@@ -15,7 +18,18 @@ var files = new PhysicalFileProvider(root);
 var t99 = app.Configuration["Site:Tickets99FrameOrigin"];
 // VERSION B demo: Google website translator (loaded only after a visitor picks a language) needs its hosts allowed.
 const string gt = "https://translate.google.com https://translate.googleapis.com https://translate-pa.googleapis.com https://www.gstatic.com https://www.google.com";
-var csp = $"default-src 'self'; img-src 'self' data: {gt}; style-src 'self' 'unsafe-inline' {gt}; font-src 'self' {gt}; " +
+// Photographs and the video are served from their own origin (the shared S3
+// bucket); content/site.js `mediaBase` decides the URLs the build writes. The
+// CSP has to name that origin or the browser refuses every picture on the site
+// while the URLs themselves look perfectly fine - curl and a link check both
+// pass, because neither enforces CSP. Leave MediaOrigin empty for an
+// `AIE_MEDIA_BASE=` build, where everything is same-origin again.
+// Scheme and host only - a CSP source carries no path.
+var mediaOrigin = (app.Configuration["Site:MediaOrigin"] ?? "").Trim().TrimEnd('/');
+var mediaSrc = string.IsNullOrWhiteSpace(mediaOrigin) ? "" : " " + mediaOrigin;
+// media-src is spelled out rather than left to fall back to default-src: the
+// expo video moves to that origin too, and default-src 'self' would block it.
+var csp = $"default-src 'self'; img-src 'self' data:{mediaSrc} {gt}; media-src 'self'{mediaSrc}; style-src 'self' 'unsafe-inline' {gt}; font-src 'self' {gt}; " +
           $"script-src 'self' 'unsafe-inline' 'unsafe-eval' {gt}; connect-src 'self' {gt}; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'; " +
           (string.IsNullOrWhiteSpace(t99) ? $"frame-src {gt}" : $"frame-src {t99} {gt}");
 
@@ -65,12 +79,44 @@ app.Use(async (ctx, next) =>
 });
 
 app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = files });
+
+// The build writes .br (quality 11) and .gz (level 9) twins next to every text asset. Serving those
+// beats re-compressing the same bytes on every request: response compression runs at a far lower
+// quality and costs CPU per hit. The stylesheet is ~230 KB, so this is most of its transfer cost.
+var mime = new FileExtensionContentTypeProvider();
+mime.Mappings[".br"] = "application/brotli";   // so the static-file middleware will serve the twin at all
+mime.Mappings[".gz"] = "application/gzip";
+var precompressed = new[] { ".html", ".css", ".js", ".xml", ".txt", ".json", ".svg" };
+app.Use(async (ctx, next) =>
+{
+    var p = ctx.Request.Path.Value ?? "/";
+    if ((HttpMethods.IsGet(ctx.Request.Method) || HttpMethods.IsHead(ctx.Request.Method))
+        && precompressed.Any(e => p.EndsWith(e, StringComparison.OrdinalIgnoreCase)))
+    {
+        var accept = ctx.Request.Headers.AcceptEncoding.ToString();
+        var enc = Regex.IsMatch(accept, @"(^|[\s,])br($|[\s,;])", RegexOptions.IgnoreCase) ? "br"
+                : Regex.IsMatch(accept, @"(^|[\s,])gzip($|[\s,;])", RegexOptions.IgnoreCase) ? "gzip" : null;
+        if (enc is not null && files.GetFileInfo(p + (enc == "br" ? ".br" : ".gz")) is { Exists: true })
+        {
+            ctx.Response.Headers.ContentEncoding = enc;
+            ctx.Response.Headers.Append("Vary", "Accept-Encoding");
+            ctx.Request.Path = p + (enc == "br" ? ".br" : ".gz");
+        }
+    }
+    await next();
+});
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = files,
+    ContentTypeProvider = mime,
     OnPrepareResponse = c =>
     {
         var p = c.File.Name;
+        if (p.EndsWith(".br") || p.EndsWith(".gz"))
+        {
+            p = p[..^3];   // report the real type of what is inside the twin, not "application/brotli"
+            if (mime.TryGetContentType(p, out var ct)) c.Context.Response.ContentType = ct;
+        }
         c.Context.Response.Headers.CacheControl = p.EndsWith(".html") || p.EndsWith(".xml") || p.EndsWith(".txt")
             ? "no-cache" : "public, max-age=604800";
     },

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Font Choices — Abilities India Expo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Atkinson+Hyperlegible+Next:wght@400;600;800&family=Lexend:wght@400;600;800&family=Noto+Sans:wght@400;600;800&family=Andika:wght@400;700&family=Mukta:wght@400;600;800&family=Baloo+2:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #16132a; --ink2: #3d3a52; --line: #dcd8ea; --purple: #4f4185; --red: #b3261e; --teal: #1b6b6c; --mist: #f6f4fb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 400 18px/1.6 system-ui, "Segoe UI", sans-serif; }
+  header.top { padding: 32px 16px 24px; background: var(--ink); color: #fff; }
+  header.top .in, main { max-width: 1240px; margin: 0 auto; }
+  header.top h1 { margin: 0 0 8px; font-size: 2rem; }
+  header.top p { margin: 0; color: #dcd8ea; max-width: 70ch; }
+  .sizes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .sizes button { min-height: 48px; padding: 0 18px; border-radius: 999px; border: 2px solid #fff; background: transparent; color: #fff; font: 700 1rem system-ui; cursor: pointer; }
+  .sizes button[aria-pressed="true"] { background: #fff; color: var(--ink); }
+  main { padding: 24px 16px 64px; display: grid; gap: 28px; }
+  .card { border: 2px solid var(--line); border-radius: 22px; overflow: hidden; }
+  .card--now { border-style: dashed; }
+  .card__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 18px; padding: 16px 22px; background: var(--mist); border-bottom: 2px solid var(--line); font-family: system-ui, sans-serif; }
+  .card__head h2 { margin: 0; font-size: 1.35rem; }
+  .card__head h2 span { display: inline-block; min-width: 38px; height: 38px; margin-right: 10px; border-radius: 10px; background: var(--purple); color: #fff; text-align: center; line-height: 38px; }
+  .card--now .card__head h2 span { background: #888; }
+  .card__head p { margin: 0; color: var(--ink2); font-size: .98rem; max-width: 70ch; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tags b { font: 700 .82rem system-ui; padding: 4px 10px; border-radius: 999px; background: #fff; border: 1px solid var(--line); }
+  .demo { padding: 26px 22px 28px; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 28px; font-size: var(--body, 20px); line-height: 1.7; }
+  .demo h3 { margin: 0 0 .35em; font-size: 2.1em; line-height: 1.12; font-weight: 800; letter-spacing: -0.01em; }
+  .demo .kick { margin: 0 0 .6em; font-size: .8em; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--teal); }
+  .demo p { margin: 0 0 .8em; color: var(--ink2); }
+  .demo .btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+  .demo .btn { display: inline-flex; align-items: center; min-height: 52px; padding: 0 24px; border-radius: 999px; background: var(--red); color: #fff; font-weight: 700; font-size: .95em; }
+  .demo .btn--line { background: #fff; color: var(--ink); border: 2px solid var(--ink); }
+  .facts { display: grid; gap: 14px; align-content: start; }
+  .fact { padding: 14px 16px; border: 2px solid var(--line); border-radius: 16px; }
+  .fact small { display: block; font-size: .78em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink2); }
+  .fact b { font-size: 1.05em; }
+  .conf { margin-top: 4px; padding: 14px 16px; border-radius: 16px; background: var(--mist); }
+  .conf small { display: block; font: 700 .8rem system-ui; color: var(--ink2); margin-bottom: 4px; }
+  .conf div { font-size: 1.5em; letter-spacing: .06em; }
+  .now-note { color: var(--red); font-weight: 700; }
+  @media (max-width: 760px) { .demo { grid-template-columns: 1fr; } header.top h1 { font-size: 1.6rem; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <h1>Choose the website font</h1>
+  <p>Each box below shows real text from the Abilities India Expo website in a different font. Look at how easy each one is to read: tall letters, open shapes, and letters that can't be confused (I l 1, O 0, rn m). Pick a number.</p>
+  <div class="sizes" role="group" aria-label="Text size for all samples">
+    <button type="button" data-size="18" aria-pressed="false">Today's size (18px)</button>
+    <button type="button" data-size="20" aria-pressed="true">Recommended (20px)</button>
+    <button type="button" data-size="22" aria-pressed="false">Extra large (22px)</button>
+  </div>
+</div></header>
+
+<main id="list"></main>
+
+<template id="tpl">
+  <section class="card">
+    <div class="card__head">
+      <h2><span class="n"></span><span class="nm" style="background:none;color:inherit;min-width:0;margin:0;height:auto;line-height:inherit"></span></h2>
+      <div class="tags"></div>
+      <p class="why"></p>
+    </div>
+    <div class="demo">
+      <div>
+        <p class="kick">Abilities India Expo 2026 · 2nd Edition</p>
+        <h3>Every ability has a place here.</h3>
+        <p>Multifaceted International Expo for People With Disabilities (Divyangjan) &amp; the Elderly. Job seekers with disabilities will get opportunities in this expo. Many companies will participate in this job fair.</p>
+        <p>Free services: wheelchair, sign language interpreter, and a guide to help you around the venue.</p>
+        <div class="btns"><span class="btn">Register now →</span><span class="btn btn--line">Explore programs</span></div>
+      </div>
+      <div class="facts">
+        <div class="fact"><small>Dates</small><b>20 – 22 December 2026</b></div>
+        <div class="fact"><small>Venue</small><b>KTPO International Exhibition and Convention Centre, Bengaluru</b></div>
+        <div class="fact"><small>Call or WhatsApp</small><b>+91 8848367546</b></div>
+        <div class="conf"><small>Look-alike letters test</small><div>Il1 | O0 | rn m | 6b 9g | ₹25,000</div></div>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script>
+const FONTS = [
+  { n: '0', name: 'Atkinson Hyperlegible — what the site uses today', fam: '"Atkinson Hyperlegible"', now: true, size: 18,
+    tags: ['Current font', 'Shown at today\'s size'], why: 'For comparison only. Body text is 18px on laptops and 17px on phones today.' },
+  { n: '1', name: 'Atkinson Hyperlegible Next', fam: '"Atkinson Hyperlegible Next"',
+    tags: ['Made for low vision', 'Braille Institute', '7 weights'], why: 'The 2025 update of the font we use now, designed by the Braille Institute for people with low vision. Every look-alike letter (I l 1, O 0) has a different shape. Safest choice: same character, more weights, bigger.' },
+  { n: '2', name: 'Lexend', fam: 'Lexend',
+    tags: ['Made for easy reading', 'Wide & tall letters', 'Dyslexia-friendly'], why: 'Designed to reduce reading difficulty; research showed people read faster with it. Wide letters and generous spacing. Very calm and clear; takes more width.' },
+  { n: '3', name: 'Noto Sans', fam: '"Noto Sans"',
+    tags: ['Google', 'Matching Hindi / Kannada / Telugu / Tamil / Malayalam', 'Very clear'], why: 'Has a matching design for every Indian language the site offers, so a page looks the same after you switch language. Neutral, highly legible, tall letters.' },
+  { n: '4', name: 'Andika', fam: 'Andika',
+    tags: ['Made for new readers', 'Simple letter shapes', 'Clear a / g'], why: 'Made by SIL for people learning to read. Letters are drawn the way people write them by hand (a, g, q), so they are very easy to recognise. Friendly, a little informal.' },
+  { n: '5', name: 'Mukta', fam: 'Mukta',
+    tags: ['Indian design (Ek Type)', 'Latin + Hindi in one font', 'Compact'], why: 'Designed in India, with English and Hindi in one family that look like they belong together. Tall letters, compact width, so it fits more text per line.' },
+  { n: '6', name: 'Baloo 2', fam: '"Baloo 2"',
+    tags: ['Indian design (Ek Type)', 'Rounded & friendly', 'Kannada / Telugu / Tamil sisters'], why: 'Rounded, warm and very bold-looking letters with a large x-height. Feels welcoming and is easy to see from a distance. Less formal than the others.' },
+];
+const list = document.getElementById('list'), tpl = document.getElementById('tpl');
+FONTS.forEach(f => {
+  const c = tpl.content.firstElementChild.cloneNode(true);
+  if (f.now) c.classList.add('card--now');
+  c.querySelector('.n').textContent = f.n;
+  c.querySelector('.nm').textContent = f.name;
+  c.querySelector('.tags').innerHTML = f.tags.map(t => `<b>${t}</b>`).join('');
+  c.querySelector('.why').textContent = f.why;
+  const d = c.querySelector('.demo');
+  d.style.fontFamily = `${f.fam}, system-ui, sans-serif`;
+  if (f.now) d.dataset.fixed = '18';
+  list.appendChild(c);
+});
+function setSize(px) {
+  document.querySelectorAll('.demo').forEach(d => d.style.setProperty('--body', (d.dataset.fixed || px) + 'px'));
+  document.querySelectorAll('.sizes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.size === String(px))));
+}
+document.querySelectorAll('.sizes button').forEach(b => b.addEventListener('click', () => setSize(b.dataset.size)));
+setSize(20);
+</script>
+</body>
+</html>

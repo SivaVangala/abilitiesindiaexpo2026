@@ -1,5 +1,5 @@
 /*
- * VERSION B — programme pages ("Explore the Expo"). Facts from the live site only.
+ * VERSION B — program pages ("Explore the Expo"). Facts from the live site only.
  * Optional: details = photo cards with full text; fullList = every topic/category from the live page.
  */
 module.exports = [
@@ -10,19 +10,19 @@ module.exports = [
     "tone": "t-red",
     "icon": "cpu",
     "image": "assistive-tech.webp",
-    "imageAlt": "A standing power wheelchair shown moving from sitting to standing",
+    "imageAlt": "Assistive equipment arranged together: a powered wheelchair, a folding walker, forearm crutches, a hearing aid, a white cane and a braille display",
     "kicker": "Building bridges",
-    "title": "Assistive Technology Fest — Try the Latest Disability Tech in Bengaluru",
+    "title": "Assistive Technology Fest — Try the Latest Tech, Bengaluru",
     "summary": "See, try and compare wheelchairs, hearing and vision devices, accessible vehicles, AI and robotics at India’s assistive technology fest, 20–22 Dec 2026.",
     "headline": "The latest assistive technology — in one hall.",
     "intro": [
-      "Assistive technology can include mobility devices such as walkers and wheelchairs, as well as hardware, software, and peripherals that assist people with disabilities in accessing computers or other information technologies.",
-      "Startups and engineering colleges in our country will get an opportunity to exhibit their inventions for people with disabilities."
+      "Assistive technology can include mobility devices such as walkers and wheelchairs, as well as hardware, software, and peripherals that assist persons with disabilities in accessing computers or other information technologies.",
+      "Startups and engineering colleges in our country will get an opportunity to exhibit their inventions for persons with disabilities."
     ],
     "who": [
-      "People with disabilities and their families",
+      "Persons with disabilities and their families",
       "Therapists and rehabilitation centres",
-      "Hospitals, schools and NGOs",
+      "Hospitals and NGOs",
       "Startups, colleges and researchers"
     ],
     "highlights": [
@@ -93,7 +93,7 @@ module.exports = [
       ],
       [
         "Can startups and colleges exhibit?",
-        "Yes. Startups and engineering colleges are invited to show their inventions for people with disabilities."
+        "Yes. Startups and engineering colleges are invited to show their inventions for persons with disabilities."
       ]
     ],
     "tickets": [
@@ -112,13 +112,13 @@ module.exports = [
         "Power Assist Devices",
         "New Projects in Power Wheelchair Technology",
         "Explore Accessible Constructions",
-        "Devices for Visually Impaired",
+        "Devices for people who are blind or have low vision",
         "Neurotechnology for Parkinson’s",
-        "Devices for hearing – speech impaired",
+        "Devices for people with hearing or speech disabilities",
         "Devices for Intellectual disability",
         "Assistive Technology Research",
         "Mobile App for Accessibility",
-        "Artificial intelligence and robotics etc."
+        "Artificial intelligence, robotics and more"
       ]
     },
     "details": {
@@ -168,15 +168,15 @@ module.exports = [
     "group": "Fests",
     "tone": "t-red",
     "icon": "plane",
-    "image": "tourism-fest.jpg",
-    "imageAlt": "Two wheelchair users raising their arms towards a sunset",
+    "image": "tourism-fest.webp",
+    "imageAlt": "A wide step-free ramp with handrails and yellow tactile paving leading up to a sandstone heritage monument",
     "kicker": "Tourism Fest",
-    "title": "Accessible Tourism Fest — Barrier-Free Travel in India | Abilities India Expo",
+    "title": "Accessible Tourism Fest — Barrier-Free Travel in India",
     "summary": "Plan barrier-free holidays: meet accessible tour operators, guides and vehicle providers at the Accessible Tourism Fest, Bengaluru, 20–22 Dec 2026.",
     "headline": "Travel is for everyone.",
     "intro": [
-      "Persons with disabilities in India need special care accessible vehicles, special tour operators, coordinators and tour guides who are friendly to them. They will be available at this expo.",
-      "There are more than 5 million wheel-chair bound travelers alone in the world. Add these with the visually impaired, speech and hearing impaired, intellectually impaired, physically impaired, the aged and the sick, who also make big chunks of travelers."
+      "Travelling in India takes planning: accessible vehicles, tour operators who understand access, and coordinators and guides who are ready to help. You will find all of them at this expo.",
+      "There are more than 5 million wheelchair users travelling in the world today. Add to them travellers who are blind or have low vision, travellers with speech, hearing, intellectual or physical disabilities, older travellers and travellers who are unwell, and the number is far larger again."
     ],
     "who": [
       "Travellers with disabilities and their families",
@@ -266,14 +266,14 @@ module.exports = [
     "tone": "t-red",
     "icon": "stethoscope",
     "image": "med-healing.webp",
-    "imageAlt": "Hands offering a healing massage",
+    "imageAlt": "An Ayurvedic treatment room: a polished wooden table with brass bowls of herbal oil, dishes of turmeric and powdered herbs, and folded white cloth",
     "kicker": "Healthy journeys",
-    "title": "Medical Tourism Fest — Allopathy, Ayurveda, Homeopathy & Naturopathy",
+    "title": "Medical Tourism — Allopathy, Ayurveda, Homeopathy, Naturopathy",
     "summary": "Explore treatment and wellness options across Allopathy, Ayurveda, Homeopathy and Naturopathy at the Medical Tourism Fest, Bengaluru, 20–22 Dec 2026.",
     "headline": "Care and wellness, from every tradition.",
     "intro": [
       "Health tourism is a wider term for travel that focuses on medical treatments and the use of healthcare services. It covers a wide field of health-oriented tourism ranging from preventive and health-conductive treatment to rehabilitational and curative forms of travel.",
-      "Allopathic, Ayurveda, Naturopathy, Homeopathy etc. will be available in the expo."
+      "Allopathy, Ayurveda, Naturopathy, Homeopathy and more will be available at the expo."
     ],
     "who": [
       "Patients and families exploring treatment options",
@@ -362,12 +362,12 @@ module.exports = [
     "group": "Fests",
     "tone": "t-red",
     "icon": "shopping-bag",
-    "image": "shop-hero.jpg",
-    "imageAlt": "Handmade craft products on display",
+    "image": "shop-hero.webp",
+    "imageAlt": "A craft stall laid out with handwoven textiles, beaded jewellery, painted clay pots, handmade paper notebooks and small paintings",
     "kicker": "Shopping Fest",
     "title": "Shopping Fest — Handmade Products by Persons with Disabilities",
     "summary": "Buy paintings, jewellery, crafts and more made by persons with disabilities at the Shopping Fest — Abilities India Expo, Bengaluru, 20–22 Dec 2026.",
-    "headline": "Products made by PWDs.",
+    "headline": "Products made by persons with disabilities.",
     "intro": [
       "In India, there are so many startups, NGOs and individuals in disability sector who cannot market their products properly. Abilities India Expo will reach out to them to sell their products.",
       "The Shopping Fest gives them a direct market, and gives you a chance to buy something special while supporting independence."
@@ -485,14 +485,19 @@ module.exports = [
     "image": "cult-hero.jpg",
     "imageAlt": "Artists performing on stage",
     "kicker": "Celebrating diversity",
-    "title": "Cultural Fest — Evening Performances by Artists with Disabilities",
-    "summary": "Wheelchair dance, classical and LED dance, music, comedy and magic every evening at the Cultural Fest — Abilities India Expo 2026, Bengaluru.",
-    "headline": "Cultural Fest on every day evening.",
+    "title": "Cultural Fest — Perform: Dance, Music, Comedy & Magic",
+    "summary": "Showcase your talent at the Cultural Fest: dance, music, fashion show, comedy and magic shows. Stage, lighting, sound, an MC and an audience provided.",
+    "headline": "Celebrate Talent. Express Yourself.",
     "intro": [
-      "Cultural Fest on every day evening — celebrating abilities and artistry.",
-      "When the expo halls close, the stage comes alive. Artists with disabilities from across India perform for visitors every evening.",
-      "From wheelchair dance to classical music, it is a celebration of talent — and a reminder of what ability really means."
+      "An opportunity for persons with disabilities to showcase their talents through dance, music, fashion show, comedy, magic shows and other cultural performances at Abilities India Expo 2026.",
+      "When the expo halls close, the stage comes alive. Artists with disabilities from across India perform for visitors every evening."
     ],
+    "ctaTitle": "Bring your talent — we’ll set the stage!",
+    "ctaLabel": "Register as a performer",
+    "infoPanel": {
+      "title": "What we provide",
+      "provides": [["theater", "Stage"], ["lightbulb", "Lighting and sound system"], ["mic", "MC (Master of Ceremonies)"], ["users", "An audience to enjoy and encourage your performance"]]
+    },
     "who": [
       "All visitors and families",
       "Artists and performing teams",
@@ -546,7 +551,7 @@ module.exports = [
       ],
       [
         "Take the stage",
-        "Perform in the evening programme."
+        "Perform in the evening program."
       ]
     ],
     "gallery": [
@@ -578,7 +583,7 @@ module.exports = [
       ],
       [
         "When are the shows?",
-        "Every evening of the expo. Exact times will be published with the programme."
+        "Every evening of the expo. Exact times will be published with the program."
       ]
     ],
     "tickets": [
@@ -586,7 +591,7 @@ module.exports = [
       "cultural-fest-performer"
     ],
     "fullList": {
-      "title": "Programmes on stage",
+      "title": "Programs on stage",
       "items": [
         "Battle of band",
         "Group dance (bubble dance, LED dance, magic dance)",
@@ -609,16 +614,23 @@ module.exports = [
     "tone": "t-red",
     "icon": "clapperboard",
     "image": "Film-show.webp",
-    "imageAlt": "Audience watching a film screening",
+    "imageAlt": "A small screening room seen from the back of the audience, with a lit wheelchair space marked at the end of a row",
     "kicker": "Cinematic stories unleashed",
     "title": "Short Film Fest — Films by and for Persons with Disabilities",
-    "summary": "Submit or watch short films made by and for persons with disabilities. Topics: rights, mobility, accessibility, self-sufficiency. Abilities India Expo 2026.",
-    "headline": "Short films. Big ideas.",
+    "summary": "Short films made by and for persons with disabilities, 5 to 15 minutes. Stories that inform, inspire and celebrate inclusion at Abilities India Expo 2026.",
+    "headline": "Short Films. Big Ideas.",
     "intro": [
-      "Short films made by PWDs and made for PWDs.",
-      "The Short Film Fest screens films made by and for persons with disabilities. Teams with and without disabilities tell stories that inform and inspire.",
-      "Films should build awareness or motivation for people with disabilities and the public."
+      "Discover stories that inform, inspire and celebrate inclusion at Abilities India Expo 2026.",
+      "The Short Film Fest showcases films made by and for persons with disabilities. Teams with and without disabilities are welcome to share stories that highlight experiences, explore challenges and celebrate possibilities.",
+      "Films should raise awareness, encourage understanding or motivate persons with disabilities and the wider public."
     ],
+    "ctaTitle": "Share your story. Inspire change.",
+    "ctaLabel": "Enter your film",
+    "infoPanel": {
+      "title": "Film requirements",
+      "clock": { "label": "Film duration", "value": "5 – 15 minutes" },
+      "notes": [["clapperboard", "What the films should do", "Raise awareness, encourage understanding, or motivate persons with disabilities and the wider public."]]
+    },
     "who": [
       "Filmmakers and film students",
       "Teams with and without disabilities",
@@ -628,7 +640,7 @@ module.exports = [
     "highlights": [
       [
         "scale",
-        "Human Rights Of People With Disabilities",
+        "Human Rights Of Persons With Disabilities",
         "Films about the rights of persons with disabilities."
       ],
       [
@@ -699,10 +711,10 @@ module.exports = [
       "title": "Before filling the form",
       "items": [
         "A team must have 5+2 members @ max",
-        "All the participants have with and without people with disabilities.",
+        "All the participants have with and without persons with disabilities.",
         "You can shoot the video any place you want, but should not contain abusive and exploiting words",
         "Try to crop the video for max 05 minutes",
-        "Create awareness or motivation for people with disabilities and public.",
+        "Create awareness or motivation for persons with disabilities and public.",
         "Submit your scripts to abilitiesindiaexpo@gmail.com",
         "Submission after the end date is not considered"
       ]
@@ -718,11 +730,11 @@ module.exports = [
     "image": "job-fair.jpg",
     "imageAlt": "A candidate in a wheelchair handing his CV to a recruiter",
     "kicker": "Unlocking opportunities",
-    "title": "Job Fair for Persons with Disabilities — Bengaluru | Abilities India Expo",
+    "title": "Job Fair for Persons with Disabilities — Bengaluru",
     "summary": "Job seekers with disabilities meet inclusive employers at the Abilities India Expo Job Fair, KTPO Bengaluru, 20–22 Dec 2026. Register as job seeker or employer.",
     "headline": "Talent meets opportunity.",
     "intro": [
-      "Job seekers with disabilities will get opportunities in this expo. Many companies will participate in this job fair.",
+      "An opportunity for job seekers with disabilities to connect with prospective employers and explore employment opportunities at the expo.",
       "Job seekers and employers register separately, so we can prepare the right meetings for both."
     ],
     "who": [
@@ -815,7 +827,7 @@ module.exports = [
     "image": "business-meets.jpg",
     "imageAlt": "A business meeting that includes a wheelchair user",
     "kicker": "Collaborate · Thrive",
-    "title": "Business Meets — B2B Meetings for Assistive Technology & Healthcare",
+    "title": "Business Meets — B2B for Assistive Technology & Healthcare",
     "summary": "Pre-arranged B2B meetings between exhibitors, buyers, dealers and distributors at Abilities India Expo 2026, KTPO Bengaluru.",
     "headline": "The right meetings, in one place.",
     "intro": [
@@ -910,18 +922,18 @@ module.exports = [
     "group": "Opportunities",
     "tone": "t-purple",
     "icon": "gem",
-    "image": "gallery-7.jpg",
-    "imageAlt": "Smiling visitors at the expo",
+    "image": "ai-visitors.jpg",
+    "imageAlt": "Visitors walking together through the expo hall: a young man using a wheelchair, an older couple, a family with a child, and a woman using a white cane",
     "kicker": "Matrimonial services",
-    "title": "Matrimonial Meet for Differently-Abled Men and Women | Abilities India Expo",
-    "summary": "A respectful, private matrimonial meet for differently-abled men and women and their families at Abilities India Expo 2026, Bengaluru.",
+    "title": "Matrimonial Meet for Persons with Disabilities",
+    "summary": "A respectful, private matrimonial meet for men and women with disabilities and their families at Abilities India Expo 2026, Bengaluru.",
     "headline": "A respectful place to meet.",
     "intro": [
-      "It is an opportunity for finding and selecting life partners for differently abled boys and girls.",
+      "An opportunity for men and women with disabilities to meet, interact, and explore the possibility of finding a suitable life partner.",
       "Profiles can be registered by the person or by a family member. Personal details are handled privately and used only for the meet."
     ],
     "who": [
-      "Differently-abled men and women",
+      "Men and women with disabilities",
       "Parents and family members",
       "Guardians and caregivers"
     ],
@@ -950,7 +962,7 @@ module.exports = [
     "outcomes": [
       [
         "Meet",
-        "Meet people who share your values."
+        "Find people who share your values."
       ],
       [
         "Choose",
@@ -996,15 +1008,15 @@ module.exports = [
     "group": "Opportunities",
     "tone": "t-purple",
     "icon": "award",
-    "image": "award-memento-1.png",
-    "imageAlt": "Abilities India Expo award memento",
+    "image": "ai-awards.jpg",
+    "imageAlt": "A man using a wheelchair receiving a trophy on stage from a presenter, with the audience applauding",
     "kicker": "What we provide",
-    "title": "Achievement & Assistive Technology Awards | Abilities India Expo 2026",
+    "title": "Achievement & Assistive Technology Awards",
     "summary": "Nominate achievers with disabilities and enter assistive technology innovations for the Abilities India Expo Awards. Winners are selected by juries.",
     "headline": "Celebrating achievement and innovation.",
     "intro": [
       "The expo presents Achievement Awards and Assistive Technology Awards.",
-      "Assistive Technology Awards: These awards are for new technologies needed by people with disabilities to overcome their limitations and succeed in various areas of life and activity. This applies to inventions in all disability categories. The award winners are selected by a jury."
+      "Assistive Technology Awards: These awards are for new technologies needed by persons with disabilities to overcome their limitations and succeed in various areas of life and activity. This applies to inventions in all disability categories. The award winners are selected by a jury."
     ],
     "who": [
       "Achievers with disabilities",
@@ -1021,7 +1033,7 @@ module.exports = [
       [
         "scale",
         "Human rights",
-        "Working for the rights of PWDs."
+        "Working for the rights of persons with disabilities."
       ],
       [
         "star",
@@ -1097,7 +1109,7 @@ module.exports = [
           "A badge to share on websites and social media."
         ],
         [
-          "award-mphasis.webp",
+          "media-coverage.jpg",
           "National visibility",
           "A feature article shared on social media and in the newsletter (as for the previous edition)."
         ]
@@ -1112,7 +1124,7 @@ module.exports = [
         "Life time achievement",
         "Research or Innovation for persons with disabilities",
         "Accessible environment",
-        "Accessible Equipments",
+        "Accessible Equipment",
         "Achievement in art and craft, literature, cultural programs, sports and games"
       ]
     }
@@ -1126,13 +1138,22 @@ module.exports = [
     "image": "seminars.jpg",
     "imageAlt": "A speaker presenting at a seminar",
     "kicker": "Strategy session",
-    "title": "Free Seminars on Disability, Home Care & Accessibility | Abilities India Expo",
-    "summary": "Free seminars on special-needs planning, accessible homes, home care, respite and emergency preparedness at Abilities India Expo 2026, Bengaluru.",
-    "headline": "Practical answers to everyday questions.",
+    "title": "Seminars & Workshops — Passes, Timings & Topics",
+    "summary": "Seminars and workshops at Abilities India Expo 2026, Bengaluru: VIP and Delegate passes, 9.30 am to 5.30 pm daily, meals included and attendance certificates.",
+    "headline": "Learn. Connect. Inspire.",
     "intro": [
-      "Take advantage of free seminars that focus on many topics, to home access and medication overuse to workplace adjustments, authentic living and self-determination.",
-      "Professionals: Certificates of attendance are available for all workshops. Please contact the Abilities India Expo Helpdesk during the Expo."
+      "Be part of informative and engaging seminars at Abilities India Expo 2026. Gain insights, exchange ideas and connect with VIPs and industry professionals in an inclusive environment.",
+      "Whether you are attending to learn, build professional connections or explore new opportunities, join us for an inspiring experience."
     ],
+    "ctaTitle": "Join us to learn, share and make meaningful connections.",
+    "ctaLabel": "Register as a Seminar Delegate",
+    "infoPanel": {
+      "title": "Your seminar day",
+      "clock": { "label": "Seminar timings", "value": "9.30 am – 5.30 pm" },
+      "tableTitle": "Food and refreshments",
+      "table": [["Breakfast", "9.30 am"], ["Buffet lunch", "12.30 pm"], ["Evening refreshments", "4.00 pm"]],
+      "notes": [["award", "Workshop attendance certificates", "Certificates of attendance are available for professionals attending workshops. Please contact the Abilities India Expo Helpdesk during the expo for assistance."]]
+    },
     "who": [
       "Families and caregivers",
       "Teachers and social workers",
@@ -1153,7 +1174,7 @@ module.exports = [
       [
         "heart-pulse",
         "Home & adult care",
-        "Care for PWDs, elderly and sick people."
+        "Care for persons with disabilities, elderly people and people who are unwell."
       ],
       [
         "shield-alert",
@@ -1192,7 +1213,7 @@ module.exports = [
       ],
       [
         "Pick your topics",
-        "Check the programme when published."
+        "Check the program when published."
       ],
       [
         "Attend",
@@ -1237,7 +1258,7 @@ module.exports = [
         "Adult care services",
         "Assistive Technologies",
         "Accessible India",
-        "Home care for Persons with disabilities, elderly and sick people",
+        "Home care for persons with disabilities, elderly people and people who are unwell",
         "Emergency Preparedness Rescue",
         "Independent living for elderly",
         "Accessible Tourism",
@@ -1247,7 +1268,7 @@ module.exports = [
         "Family life of Persons with Disabilities",
         "Elderly inclusivity",
         "Medical tourism",
-        "Startups for Persons With Disabilities etc."
+        "Startups for Persons With Disabilities, and more"
       ]
     }
   },
@@ -1266,8 +1287,12 @@ module.exports = [
     "intro": [
       "Throughout the day, there will be various product and service demonstrations.",
       "Many exhibitors from different states of India and beyond will share their knowledge and experience about their equipment and products.",
-      "Also, several organizations will offer their services and demonstrate their usefulness."
+      "Also, several organisations will offer their services and demonstrate their usefulness."
     ],
+    "infoPanel": {
+      "title": "Attendance certificates",
+      "notes": [["award", "Workshop attendance certificates", "Certificates of attendance are available for professionals attending workshops. Please contact the Abilities India Expo Helpdesk during the expo for assistance."]]
+    },
     "who": [
       "Users of assistive products",
       "Families and caregivers",
@@ -1354,7 +1379,7 @@ module.exports = [
     "image": "elderly-services-4.jpg",
     "imageAlt": "A caregiver supporting an elderly man as he walks",
     "kicker": "Dignity in later life",
-    "title": "Elderly Services — Senior Care, Health & Support | Abilities India Expo",
+    "title": "Elderly Services — Senior Care, Health & Support",
     "summary": "Social activities, nutrition, personal care, health checks, transport and caregiver support for senior citizens — Abilities India Expo 2026, Bengaluru.",
     "headline": "Care that brings comfort and joy.",
     "intro": [
@@ -1452,11 +1477,11 @@ module.exports = [
     "image": "svc-sign.jpg",
     "imageAlt": "A sign language interpreter",
     "kicker": "What we provide",
-    "title": "Free Services for Differently-Abled Visitors | Abilities India Expo",
-    "summary": "Free sign language interpreters, personal care, medical service and accessible restrooms for differently-abled visitors at Abilities India Expo 2026.",
+    "title": "Free Services for Visitors with Disabilities",
+    "summary": "Free sign language interpreters, personal care, medical service and accessible restrooms for visitors with disabilities at Abilities India Expo 2026.",
     "headline": "Free support, all day.",
     "intro": [
-      "We provide some free services for differently abled persons.",
+      "We provide some free services for persons with disabilities.",
       "Tell us your needs when you register, and our team will be ready for you."
     ],
     "who": [
@@ -1531,7 +1556,7 @@ module.exports = [
     "faq": [
       [
         "Do these services cost anything?",
-        "No. They are free for differently-abled visitors."
+        "No. They are free for visitors with disabilities."
       ]
     ],
     "tickets": [

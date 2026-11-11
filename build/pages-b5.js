@@ -21,13 +21,13 @@ module.exports = function pagesB5(L, pages) {
     visitor: { title: 'Expo registration form', groups: [['Your details', ['First Name', 'Last Name', 'Email', 'Phone', 'Address', 'Message']]] },
     exhibitor: { title: 'Exhibitor registration form', groups: [
       ['Your details', ['Company/ NGO', 'First Name', 'Last Name', 'Email', 'Phone', 'Website', ...ADDRESS]],
-      ['Stall category', ['ABA Therapy', 'Adaptive Sports and Recreation', 'Counseling and Psychology Services', 'Educational Services / Support', 'Healthcare Equipments and Services', 'Rehabilitation Services', 'SLP, PT, OT and Rec Therapy', 'Universal Standard Guide', 'Mobile App', 'Family Nutrition Support and Guidance', 'Adaptive Equipments', 'Visually impaired/ Low vision Services', 'Hearing Speech services', 'Disability Advocacy', 'Job Fair', 'Accessible Vehicles', 'Financial Assistance', 'Accessible Tourism', 'Medical Services - Allopathy, Ayurveda, Homeopathy etc.', 'Insurance and Insurance services', 'Yoga and wellness Related services', 'Nursing & Medical Care', 'Fitness Equipment & Services', 'Paintings and Handicrafts', 'Accessible home equipments', 'Any other category, please fill']],
+      ['Stall category', ['ABA Therapy', 'Adaptive Sports and Recreation', 'Counseling and Psychology Services', 'Educational Services / Support', 'Healthcare Equipment and Services', 'Rehabilitation Services', 'SLP, PT, OT and Rec Therapy', 'Universal Standard Guide', 'Mobile App', 'Family Nutrition Support and Guidance', 'Adaptive Equipment', 'Services for people who are blind or have low vision', 'Hearing Speech services', 'Disability Advocacy', 'Job Fair', 'Accessible Vehicles', 'Financial Assistance', 'Accessible Tourism', 'Medical Services - Allopathy, Ayurveda, Homeopathy and more', 'Insurance and Insurance services', 'Yoga and wellness Related services', 'Nursing & Medical Care', 'Fitness Equipment & Services', 'Paintings and Handicrafts', 'Accessible home equipment', 'Any other category, please fill']],
       ['Vendor option', ['Standard Vendor', 'Sponsor']],
       ['Stall size', ['2m x 2m', '3m x 2m', '3m x 3m', 'Table Space', 'Any other stall size, please mention']],
       ['Agreement', ['I accept Terms & Conditions']]] },
     'achievement-award': { title: 'Achievement Award registration form', groups: [
       ['Your details', ['Company', 'First Name', 'Last Name', 'Email', 'Phone', ...ADDRESS]],
-      ['Types of disability', DISABILITY],
+      ['Type of disability', DISABILITY],
       ['Documents and awards', ['Upload disability certificate', 'Any Awards Earlier']]] },
     'assistive-technology-award': { title: 'Assistive Technology Awards registration form',
       intro: ['Please fill out the form below to enter the Assistive Technology Awards.', 'The Winners: The winners receive a customised trophy award in the post and digital badge, are mentioned in an article which is sent out on our social media channels and in our e-newsletter.', 'If you are having issues with the form, please contact us at: abilitiesindiaexpo@gmail.com with your submission and we will issue your invoice.'],
@@ -40,21 +40,21 @@ module.exports = function pagesB5(L, pages) {
       ['Job details', ['Job Title', 'Description', 'Reference Email', 'Reference Phone Number', 'Salary', 'Qualification', 'Key Skills', 'Time — Full Time / Part Time / Other', 'Experience', 'Gender Preference — Male / Female', 'Vacancy']]] },
     'job-seeker': { title: 'Job Seeker registration form', kicker: 'Unlocking opportunities', groups: [
       ['Your details', ['First Name', 'Last Name', 'Email', 'Phone', ...ADDRESS]],
-      ['Educational Qualification', [...QUALS, 'If others specify']],
-      ['Position for which you are applying for?', [...FIELDS_OF_WORK, 'If other, kindly specify']],
+      ['Educational Qualification', [...QUALS, 'If other, please specify']],
+      ['Position you are applying for', [...FIELDS_OF_WORK, 'If other, please specify']],
       ['Work and documents', ['Preferred working mode — Full Time / Part Time', 'Have you previously worked — Yes / No', 'Year of Experience', 'Upload your CV', 'Upload your disability certificate']]] },
     'cultural-fest-performer': { title: 'Registration form for the Inclusive Cultural Fest', kicker: 'Celebrating abilities and artistry', groups: [
       ['Team details', ['Name of Organisation/ Individual', 'Team Leader Name', 'Participant Name', 'Phone', 'Email', 'No: of team Members', 'Name of Program', 'Team Details', ...ADDRESS]],
-      ['Choose programme', ['Battle of band', 'Group dance (bubble dance, LED dance, magic dance)', 'Music', 'Instrumental special', 'Comedy Show', 'Fashion Show', 'Wheelchair Dance', 'Kathak', 'Classical dance', 'Cinematic Dance', 'Magic Show']],
-      ['More details', ['Hotel Accommodation (including charges for accommodation, food and travelling) — Yes / No', 'Any Awards', 'Upload Programme Sample', 'Upload disability certificate']]] },
+      ['Choose program', ['Battle of band', 'Group dance (bubble dance, LED dance, magic dance)', 'Music', 'Instrumental special', 'Comedy Show', 'Fashion Show', 'Wheelchair Dance', 'Kathak', 'Classical dance', 'Cinematic Dance', 'Magic Show']],
+      ['More details', ['Hotel Accommodation (including charges for accommodation, food and travelling) — Yes / No', 'Any Awards', 'Upload program sample', 'Upload disability certificate']]] },
     'short-film-entry': { title: 'Registration form for the Short Film Fest', kicker: 'Celebrating abilities and artistry', groups: [
       ['Film details', ['Short Film Name', 'Director Name', 'Email', 'Contact Number', 'WhatsApp Number', ...ADDRESS, 'Film Synopsis', 'Producer / Production Name', 'Artists List', 'Technicians List']],
       ['A few questions', ['Is this your first time registering? — Yes / No', 'What sessions do you plan on participating in? — Session 1 / Session 2 / Session 3', 'Do you have any questions or comments?']]] },
     'matrimonial-meet': { title: 'Registration form for the Matrimonial Meet', kicker: 'Matrimonial', groups: [
       ['Profile', ['Profile created for — Myself / Son / Brother / Sister / Friend / Relative / Daughter', 'Candidate Name', 'Surname', 'Upload Passport Size Photo Only', 'Upload Full Size Photo Only', 'Date Of Birth', 'Gender — Male / Female', 'Complexion — Fair / Very Fair / Whitish / Whitish medium / Whitish brown / Dark', 'Height — Below 4ft to Above 7ft', 'Weight — 31kg to 111kg and above', 'Mother Tongue']],
-      ['Education and work', ['Educational Qualification (' + QUALS.filter(q => q !== 'MSW').join(', ') + ')', 'Upload Educational Certificate (Highest Degree)', 'If other please specify', 'Occupation — Profession / Business / Service / Not Working', 'Industry (' + FIELDS_OF_WORK.join(', ') + ')', 'Annual Income — Under Rs. 1,00,000 up to Rs. 20,00,001 - 25,00,000']],
-      ['Types of Disabilities', [...DISABILITY, 'Upload Disability Certificate']],
-      ['Contact and family', [...ADDRESS, 'Phone', 'Email', 'Hobbies', 'Partner Preference', 'Family Information', 'How many members in your family?', 'Fathers Name', 'Mothers Name']]] },
+      ['Education and work', ['Educational Qualification (' + QUALS.filter(q => q !== 'MSW').join(', ') + ')', 'Upload Educational Certificate (Highest Degree)', 'If other, please specify', 'Occupation — Profession / Business / Service / Not Working', 'Industry (' + FIELDS_OF_WORK.join(', ') + ')', 'Annual Income — Under Rs. 1,00,000 up to Rs. 20,00,001 - 25,00,000']],
+      ['Type of disability', [...DISABILITY, 'Upload Disability Certificate']],
+      ['Contact and family', [...ADDRESS, 'Phone', 'Email', 'Hobbies', 'Partner Preference', 'Family Information', 'How many members are in your family?', 'Fathers Name', 'Mothers Name']]] },
   };
   Object.entries(FORMS).forEach(([slug, f]) => {
     const pg = get(`/programs/${slug}/`); if (!pg) return;

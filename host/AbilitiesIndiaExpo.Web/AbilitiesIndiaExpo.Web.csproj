@@ -7,6 +7,31 @@
     <SiteRoot>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\..'))</SiteRoot>
   </PropertyGroup>
 
+  <!-- Solution Explorer lists only what lives under the project folder, and that is just Program.cs and
+       appsettings.json — which is why the site looked missing. The site itself sits at the repo root, so its
+       sources are linked in here. None items show up and are editable, but are never compiled, copied to
+       bin\ or published; Link puts them under a "Site" folder instead of as siblings of Program.cs.
+       build\vendor is excluded (third-party, minified, nobody edits it) and dist\ is deliberately absent:
+       it is build output, and editing it would be overwritten by the next GenerateStaticSite run below.
+       MSBuild expands these globs when the project loads, so a NEW file needs a project reload to appear. -->
+  <ItemGroup>
+    <None Include="$(SiteRoot)\build\**\*.js" Exclude="$(SiteRoot)\build\vendor\**" Link="Site\build\%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="$(SiteRoot)\content\**\*.*" Link="Site\content\%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="$(SiteRoot)\i18n\**\*.*" Link="Site\i18n\%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="$(SiteRoot)\assets\css\**\*.css" Link="Site\assets\css\%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="$(SiteRoot)\assets\js\**\*.js" Link="Site\assets\js\%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="$(SiteRoot)\qa\**\*.js" Link="Site\qa\%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="$(SiteRoot)\tools\**\*.*" Link="Site\tools\%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="$(SiteRoot)\package.json" Link="Site\package.json" />
+    <None Include="$(SiteRoot)\README.md" Link="Site\README.md" />
+  </ItemGroup>
+
+  <!-- A copy of the site left running (Run-AbilitiesIndiaExpo.bat, a terminal, an earlier session) locks bin\...\AbilitiesIndiaExpo.Web.exe/.dll
+       and holds port 5321, which fails the build with MSB3027/MSB3021 "being used by another process". Stop only copies started from THIS project's bin folder. -->
+  <Target Name="StopRunningSite" BeforeTargets="CoreClean;PrepareForBuild" Condition="'$(OS)' == 'Windows_NT' and '$(DesignTimeBuild)' != 'true'">
+    <Exec Command="powershell -NoProfile -NonInteractive -Command &quot;Get-Process AbilitiesIndiaExpo.Web -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith('$(MSBuildProjectDirectory)\bin', 'OrdinalIgnoreCase') } | Stop-Process -Force -ErrorAction SilentlyContinue; exit 0&quot;" IgnoreExitCode="true" ContinueOnError="true" StandardOutputImportance="low" />
+  </Target>
+
   <!-- Build / F5 in Visual Studio regenerates the site first (node build/build.js), so edits to build/, content/ and assets/ show up.
        If Node.js is missing the build still succeeds and the last generated dist/ is served. -->
   <Target Name="GenerateStaticSite" BeforeTargets="Build" Condition="Exists('$(SiteRoot)\build\build.js')">

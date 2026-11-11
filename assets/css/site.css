@@ -1719,6 +1719,19 @@ body:not(.is-home) .hdr .nav > ul > li > a, body:not(.is-home) .hdr .nav > ul > 
 .vpanel h2 .lucide { color: var(--amber-ink); }
 .vpanel__status { margin: 12px 0 4px; font-weight: 700; font-size: 1.05rem; }
 .vpanel__heard { min-height: 1.5em; margin: 0 0 8px; color: var(--purple-ink); font-style: italic; }
+/* The panel's own mic — the control that lets a visitor give a second command without going back to
+   the menu. Full width and 52px tall so it is easy to hit without looking, and it keeps its red
+   while listening with a soft pulse so a sighted user can see the session is live. The pulse is a
+   ring on a pseudo-element, not a transform on the button, so it cannot nudge the hit area. */
+.vpanel__talk { display: flex; width: 100%; justify-content: center; align-items: center; gap: 10px;
+  min-height: 52px; margin: 0 0 14px; position: relative; }
+.vpanel__talk .lucide { width: 22px; height: 22px; }
+.vpanel__talk.is-live::after { content: ''; position: absolute; inset: -4px; border-radius: inherit;
+  border: 3px solid var(--red); animation: vmic-pulse 1.4s ease-out infinite; pointer-events: none; }
+@keyframes vmic-pulse { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .vpanel__talk.is-live::after { animation: none; opacity: .9; } }
+html[data-a11y-motion] .vpanel__talk.is-live::after { animation: none; opacity: .9; }
+
 .vpanel__tip { margin: 0 0 12px; color: var(--muted); font-size: .92rem; }
 .vpanel__form label { display: block; font-weight: 700; margin-bottom: 6px; }
 .vpanel__form div { display: flex; gap: 8px; }
@@ -2039,7 +2052,18 @@ body.dark-hero .hdr.is-stuck {
 /* ===== reveal effects without clip-path (clip-path hid headings permanently) ===== */
 .js [data-fx="wipe"] { clip-path: none !important; opacity: 0; transform: translateX(-48px); }
 .js [data-fx="curtain"] { clip-path: none !important; opacity: 0; transform: translateY(60px) scale(.96); }
-.js [data-fx].fx-in { opacity: 1 !important; transform: none !important; filter: none !important; }
+/* clip-path must be cleared in the settled state too, not left at inset(0).
+   Found 9 Nov 2026 on the home page's "Find your registration" row: the rule above at
+   `.js [data-fx].fx-in` (line ~1996) ends the reveal on `clip-path: inset(0 0 0 0)`, which pins every
+   revealed element to its own border box for good. Any child that lifts on hover is then cut off at
+   that box: measured on a registration card, the 6px lift and the whole 2px top border simply stopped
+   being painted — at rest the two pixel rows at the card's top edge read #8a5600 (the border), hovered
+   they read #dce1f6 (the background behind it) and the white card began where the border should have.
+   It hit every hover-lift card inside a [data-fx] wrapper, not just this row.
+   Clearing it is safe: no effect animates clip-path any more. The two that did, wipe and curtain, are
+   set to `clip-path: none !important` directly above, so inset(0) was only the leftover end value of
+   an animation nothing runs. */
+.js [data-fx].fx-in { opacity: 1 !important; transform: none !important; filter: none !important; clip-path: none !important; }
 main { overflow-x: clip; }
 
 .phhero__bg, .phero__pic { overflow: hidden; }
@@ -2156,6 +2180,45 @@ main { overflow-x: clip; }
 .ftr3__nav { grid-template-columns: repeat(3, minmax(0, auto)); gap: 20px clamp(20px, 3.5vw, 48px); }
 @media (max-width: 1000px) { .ftr3__top { grid-template-columns: 1fr !important; } }
 
+/* r64 - FOOTER, LAID OUT TO THE ORGANISER'S REFERENCE (10 Nov 2026)
+   A call-to-action band across the top, then four columns: brand · Contact · Take part · Information.
+   Colours, type and the social-icon treatment are untouched - only the placement moved.
+   The brand column is the widest (1.4fr) because it carries the description and the organiser line;
+   the three others share the rest evenly. Everything collapses to two columns on a tablet and one on
+   a phone, with the brand column spanning the full width so the logo is never squeezed. */
+.ftr3__lead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 24px 32px; padding-bottom: clamp(28px, 4vw, 44px); border-bottom: 1px solid rgba(255,255,255,.18); }
+.ftr3__slogan { margin: 0; max-width: 20ch; font: 400 clamp(1.6rem, 3.4vw, 2.6rem)/1.1 var(--f-display); color: #fff; letter-spacing: -.02em; }
+.ftr3__slogan em { font-style: italic; color: #ffb9ae; }
+
+/* Contact gets the widest of the four tracks: it carries the longest unbreakable string on the page,
+   abilitiesindiaexpo@gmail.com, which split as "…gmail.co / m" at an even 1fr. */
+.ftr3__cols { display: grid; grid-template-columns: 1.25fr 1.5fr 1fr 1.15fr; gap: clamp(28px, 3.4vw, 56px);
+  align-items: start; padding-top: clamp(30px, 4vw, 48px); }
+.ftr3__brand { display: grid; justify-items: start; gap: 18px; }
+.ftr3__about { margin: 0; font-size: .95rem; line-height: 1.55; color: #cfcbe6; max-width: 34ch; }
+.ftr3__org { margin: 0; font-size: .95rem; line-height: 1.55; color: #cfcbe6; max-width: 34ch; }
+.ftr3__org a { color: #fff; font-weight: 600; }
+.ftr3__org a:hover { color: #f2c94c; }
+
+.ftr3__col h2 { font: 700 .85rem var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: #9fe3e3; margin: 4px 0 16px; }
+.ftr3__col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ftr3__col a { color: #fff; }
+.ftr3__col a:hover { color: #f2c94c; }
+/* Contact column: one icon per line — building, handset, envelope — on the same 30px rail, so the
+   address, the phone number and the two emails all start at the same x. */
+.ftr3__cline { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; margin-bottom: 18px; }
+.ftr3__cline > .lucide { width: 30px; height: 30px; padding: 6px; border-radius: 50%; background: rgba(255,255,255,.18); color: #fff; margin-top: 1px; }
+.ftr3__clabel { margin: 0 0 4px; font: 700 .8rem var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: #9fe3e3; }
+.ftr3__col address { font-style: normal; margin: 0; font-size: .95rem; line-height: 1.55; color: #cfcbe6; }
+.ftr3__cinfo { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.ftr3__cinfo li { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: center; }
+.ftr3__cinfo .lucide { width: 30px; height: 30px; padding: 6px; border-radius: 50%; background: rgba(255,255,255,.18); color: #fff; }
+.ftr3__cinfo a { color: #fff; font-weight: 700; overflow-wrap: break-word; min-height: 24px; display: flex; align-items: center; }
+
+@media (max-width: 1140px) { .ftr3__cols { grid-template-columns: 1fr 1fr; } .ftr3__brand { grid-column: 1 / -1; } }
+@media (max-width: 620px) { .ftr3__cols { grid-template-columns: 1fr; } }
+
 @media (max-width: 1000px) { .ftr3__nav { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; width: 100%; } .ftr3__nav a { overflow-wrap: anywhere; } }
 
 /* =====================================================================
@@ -2245,6 +2308,19 @@ main [id] { scroll-margin-top: 240px; }
 @media (max-width: 520px) {
   .ribbon__row { grid-template-columns: 1fr; }
   .ribbon__row > * { border-right: 0 !important; border-bottom: 1px solid var(--line); }
+}
+
+/* r65 - the facts ribbon is too tall on a phone (10 Nov 2026).
+   Measured on /expo/seminars/ before this rule: 396px at 390px wide and 458px at 320px, for four
+   stacked cells of desk-sized padding (20px/22px) around a 46px icon - roughly half a screen of
+   dates and venue before the page itself starts. It sits on 16 pages: every /expo/ page and /venue/.
+   The cell padding and the icon come down; the TEXT IS LEFT ALONE on purpose. "Dates" and
+   "20 - 22 December 2026" are held at 16px and 18px by the site-wide legibility pass, which keeps a
+   16px floor deliberately, and shrinking type to buy height on the one page element that carries the
+   date, the venue and the entry price would be the wrong trade for this audience. */
+@media (max-width: 620px) {
+  .ribbon__row > * { padding: 12px 16px; gap: 12px; }
+  .ribbon__row .lucide { width: 36px; height: 36px; padding: 8px; border-radius: 11px; }
 }
 
 @media (max-width: 760px) { .subnav ul { width: 100%; } }
@@ -2388,13 +2464,23 @@ h1, h2, h3, h4 { font-weight: 600 !important; }
 .msme-stop .lucide { flex: none; }
 .pol-title { font: 600 1.25rem/1.35 var(--f-display); margin-top: 0; }
 .fd-intro { max-width: 900px; }
-.fd { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; align-items: start; }
+.fd { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; align-items: start; }
 .fd__g { background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--tone); border-radius: 18px; padding: 18px 20px; }
 .fd__g h3 { margin: 0 0 10px; font-size: 1.08rem; }
 .fd__g ul { margin: 0; padding-left: 1.1em; columns: 1; }
 .fd__g li { margin: 3px 0; }
-.fd__g:has(li:nth-child(12)) { grid-column: span 2; }
-.fd__g:has(li:nth-child(12)) ul { columns: 2; column-gap: 28px; }
+/* A long checklist (12+ items) takes its OWN full-width row and flows into as many columns as fit.
+   Why (measured 9 Nov 2026, /programs/exhibitor/): the old rule spanned such a card across 2 tracks,
+   which left it sharing a row with a much shorter card — a 138px "Vendor option" beside the 496px
+   "Stall category" was a 358px empty gap at 1280px, 383px at 1024px and 586px at 640px.
+   A full-width card has no row partner, so that gap cannot occur; column-width (rather than a fixed
+   column-count) gives 4 columns at 1440px down to 1 on a phone with no media query needed.
+   Keep the threshold at 12, NOT higher: the short cards then fill a clean row of their own instead of
+   one long card being pushed down and leaving the first row three-quarters empty. Reading order is
+   preserved throughout — do not add grid-auto-flow: dense to close the remaining gaps, it reorders
+   the cards away from the order the real form asks for them (WCAG 1.3.2). */
+.fd__g:has(li:nth-child(12)) { grid-column: 1 / -1; }
+.fd__g:has(li:nth-child(12)) ul { columns: 240px; column-gap: 28px; }
 @media (max-width: 900px) {
   .partners--b { grid-template-columns: repeat(4, 1fr); }
   .co, .pol-grid { grid-template-columns: 1fr; }
@@ -2402,8 +2488,6 @@ h1, h2, h3, h4 { font-weight: 600 !important; }
 }
 @media (max-width: 640px) {
   .partners--b { grid-template-columns: repeat(2, 1fr); }
-  .fd__g:has(li:nth-child(12)) { grid-column: auto; }
-  .fd__g:has(li:nth-child(12)) ul { columns: 1; }
   .mosaic--tight .mosaic__i--6 { grid-column: auto; }
 }
 .policy p, .policy a, .ksteps p, .ksteps a, .note, .pol__toc a { overflow-wrap: anywhere; }
@@ -2684,3 +2768,1472 @@ html body.is-home .phhero__bg { top: 0 !important; }
 }
 /* the facts ribbon overlaps the page header by 42px: keep the header content clear of it */
 html body .phero--pic:has(+ .ribbon) { padding-bottom: calc(42px + clamp(28px, 3vw, 44px)) !important; }
+
+/* =====================================================================
+   r33 · Source Serif 4 headings + Source Sans 3 body (client choice 2026-11-04).
+
+   The three earlier fonts were all accessibility typefaces — Atkinson Hyperlegible, then Andika,
+   then Atkinson Hyperlegible Next. Each is drawn as openly and plainly as possible so a low-vision
+   reader can tell every letter apart, and that openness is what the client read as childlike.
+   The Source superfamily is an ordinary professional pair: serif headings carry the authority,
+   the sans keeps body text comfortable, and Adobe drew both together so they share proportions.
+
+   The trade-off is deliberate and worth remembering: neither face distinguishes 0 from O or I from l
+   the way Atkinson did. On this site legibility now rests on size and spacing instead — the 20px
+   body, 1.7 line height and 16px floor below, none of which changed.
+
+   Text sizes unchanged since r31: body 20px laptop / 19px phone, nothing under 16px.
+   All sizes in rem so the "Text size" buttons in Accessibility Tools still scale everything.
+   ===================================================================== */
+:root {
+  --f-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --fs: 1.25rem;            /* 20px */
+  --lh: 1.7;
+}
+@media (max-width: 860px) { :root { --fs: 1.1875rem; } }   /* 19px on phones */
+/* Source Serif is already fairly tight, and its optical-size axis tightens it further as headings
+   grow, so it needs far less negative tracking than a sans would. Line 55's -0.025em was tuned for
+   Bricolage Grotesque and closes the serifs up at large sizes; this backs it off. */
+h1, h2, h3, h4, .h3 { letter-spacing: -0.008em !important; }
+/* r31 set `letter-spacing: normal` on body, p, li … to stop Andika's letters touching. That
+   overrode `letter-spacing: var(--ls)` on body (line 51) — the only place --ls is read — so the
+   "More line and letter spacing" accessibility option changed line height but not letter spacing.
+   No font since has needed the override, so it stays out and that option works again. */
+/* headings a touch tighter in line height but never cramped */
+h1, h2, h3, h4 { line-height: 1.18; }
+
+/* ---------- navbar: bigger, bolder menu text ---------- */
+@media (min-width: 1141px) {
+  html body .hdr.hdr--a .hdr__main .nav > ul > li > a, html body .hdr.hdr--a .hdr__main .nav > ul > li > .nav__toggle {
+    font-family: var(--f-body); font-weight: 700 !important; font-size: 1.125rem !important; line-height: 1.2; padding: 0 9px !important; min-height: 56px; }
+  html body .hdr.hdr--a .hdr__main .hdr__reg--main { font-size: 1.125rem; height: 50px; min-height: 50px; }
+}
+@media (min-width: 1141px) and (max-width: 1440px) {
+  html body .hdr.hdr--a .hdr__main .nav > ul > li > a, html body .hdr.hdr--a .hdr__main .nav > ul > li > .nav__toggle { font-size: 1.0625rem !important; padding: 0 6px !important; }
+}
+.hdr--a .hdr__top .hdr__when, .hdr--a .hdr__top .hdr__info a { font-size: 1.0625rem !important; }
+/* mobile / tablet drawer menu */
+@media (max-width: 1140px) {
+  html body .hdr .nav a, html body .hdr .nav .nav__toggle { font-size: 1.25rem !important; font-weight: 700 !important; }
+  html body .hdr .nav .mega__list a, html body .hdr .nav .dd a { font-size: 1.15rem !important; }
+}
+html body .hdr .nav .mega__list a, html body .hdr .nav .dd a { font-weight: 700 !important; font-size: 1.15rem !important; }
+
+/* ---------- r31 · minimum sizes, from a scan of every visible text element on all pages ---------- */
+/* labels and tags: never under 16px */
+html body .kicker, html body .kicker > span, html body p.kicker, html body .kout__k, html body .kabout__who-h, html body .pol__toc > p,
+html body .tcard__cat, html body .pcard__tag, html body .badge, html body .badge > span, html body .tmeta .badge,
+html body .phhero small, html body main small, html body .ribbon small, html body .hfacts small,
+html body .phhero__credit, html body .motto-c__label, html body .dock__tip, html body .ftr3__copy, html body .ftr3__copy a,
+html body .regbox__help, html body .hint, html body figcaption, html body figcaption span, html body .ytl__y,
+html body .crumbs, html body .crumbs a, html body .crumbs li { font-size: max(1rem, 16px) !important; }
+html body .kicker, html body p.kicker, html body .kout__k, html body .kabout__who-h { letter-spacing: .08em !important; }
+html body .ftr3 h2, html body .ftr3 h3 { font-size: 1.125rem !important; letter-spacing: .04em !important; }
+html body .crumbs, html body .crumbs a, html body .crumbs li { font-size: 1.0625rem !important; }
+
+/* reading text inside cards, lists and panels: never under 18px */
+html body .tcard > p, html body .pcard__body > p, html body .klist > li, html body .frow__list > li, html body .exwhy > p,
+html body main [class^="t-"] > p, html body main [class^="t-"] > span, html body main [class*=" t-"] > p, html body main [class*=" t-"] > span,
+html body .hfacts b, html body .ribbon b, html body .ribbon span, html body .hfacts span { font-size: 1.125rem !important; }
+html body main [class^="t-"] > small, html body main [class*=" t-"] > small { font-size: 1rem !important; }
+html body .faq summary, html body main summary { font-size: 1.25rem !important; }
+html body .fd__g > h3 { font-size: 1.25rem !important; }
+html body .chipset > button { font-size: 1.0625rem !important; }
+
+/* buttons */
+html body .btn { font-size: 1.125rem; }
+html body .btn.btn--sm { font-size: 1.0625rem; }
+html body .listen, html body .listen .speak-label { font-size: 1.125rem !important; }
+
+/* navbar text: 18px on laptops, 19px on wide screens (r31) */
+@media (min-width: 1141px) and (max-width: 1440px) {
+  html body .hdr.hdr--a .hdr__main .nav > ul > li > a, html body .hdr.hdr--a .hdr__main .nav > ul > li > .nav__toggle { font-size: 1.125rem !important; padding: 0 6px !important; }
+}
+@media (min-width: 1441px) {
+  html body .hdr.hdr--a .hdr__main .nav > ul > li > a, html body .hdr.hdr--a .hdr__main .nav > ul > li > .nav__toggle { font-size: 1.1875rem !important; }
+}
+html body .web-a11y li span, html body .web-a11y li b { font-size: 1.0625rem !important; }
+html body .subnav a { font-size: 1.0625rem !important; }
+html body .hdr .menu-btn span, html body .icon-btn > span:not(.sr-only) { font-size: 1.0625rem !important; }
+/* r31 · 19px menu only where it fits; 18px from 1441px to 1759px */
+@media (min-width: 1441px) and (max-width: 1899px) {
+  html body .hdr.hdr--a .hdr__main .nav > ul > li > a, html body .hdr.hdr--a .hdr__main .nav > ul > li > .nav__toggle { font-size: 1.125rem !important; padding: 0 7px !important; }
+}
+@media (min-width: 1441px) and (max-width: 1899px) {
+  html body .hdr--a .nav > ul > li > a { white-space: nowrap !important; max-width: none; }
+  html body .hdr--a .nav > ul > li > a[href="/programs/"] { white-space: normal !important; max-width: 7.8em; text-align: center; }
+  html body .hdr--a .nav > ul > li > .nav__toggle { white-space: normal !important; max-width: 11em; text-align: center; }
+  html body .hdr--a .nav { margin-left: 16px; min-width: 0; }
+}
+/* r31 · reflow at 320px (400% zoom) with the larger text: long words and emails wrap, nothing forces width */
+html body .pcard__tag { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+html body .regbox, html body .prose, html body .regbox * { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 860px) { html body main .wrap > * { min-width: 0; } }
+html body main li, html body main p, html body main dd, html body main dt, html body main h2, html body main h3, html body .ytl__card, html body .klist > li { overflow-wrap: anywhere; min-width: 0; }
+html body .ytl > li, html body .klist > li { min-width: 0; }
+@media (max-width: 560px) { html body .subnav a { white-space: normal; max-width: calc(100vw - 48px); } }
+
+/* =====================================================================
+   r32 · PHONE ONLY (≤ 860px). Nothing here applies to laptops or desktops.
+   ===================================================================== */
+@media (max-width: 860px) {
+
+  /* 1+2 · bottom bar keeps Register; the accessibility dock sits INSIDE the bar (its reserved space),
+     so the round buttons never cover page content. Call and WhatsApp moved into the menu. */
+  html body .mbar { padding-right: 174px; min-height: 68px; }
+  html body .mbar .btn { flex: 1; min-width: 0; padding-left: 12px; padding-right: 12px; }
+  html body:has(.dock__btn--mic:not([hidden])) .mbar { padding-right: 226px; }
+  html body:has(.dock__btn--pause:not([hidden])) .dock__btn--mic { display: none !important; }
+  html body .dock { top: auto !important; bottom: calc(12px + env(safe-area-inset-bottom)) !important; right: 16px !important; left: auto;
+    transform: none !important; flex-direction: row; align-items: center; gap: 8px; z-index: 96; }
+  html body .dock__btn { width: 44px; height: 44px; border-radius: 14px; border-width: 2px; box-shadow: none; }
+  html body .dock__btn .lucide { width: 22px; height: 22px; }
+  html body .dock__lang { position: relative; }
+  html body .dock__list { top: auto !important; bottom: calc(100% + 12px) !important; right: -60px !important; left: auto !important; transform: none !important;
+    max-height: 60vh; overflow-y: auto; }
+  html body .totop { width: 44px; height: 44px; bottom: 84px !important; }
+  html body .nav__mobile-cta .btn { justify-content: center; }
+
+  /* 3+4 · home hero: the whole photo on top, text below on the dark background; no long lead, no "Venue · opens Google Maps" label */
+  html body.is-home .phhero.phhero { margin-top: 0 !important; padding: 0 0 36px !important; min-height: 0 !important; display: block; background: #16132a; }
+  html body.is-home .phhero__bg { position: relative !important; inset: auto !important; top: 0 !important; transform: none !important; }
+  html body.is-home .phhero__bg img { height: auto !important; aspect-ratio: 1920 / 1074; object-fit: cover; object-position: center !important; animation: none !important; }
+  html body.is-home .phhero__bg::after { display: none !important; }
+  html body.is-home .phhero__inner { padding-top: 24px; }
+  /* r63 supersedes the two rules that used to live here: the lead was hidden
+     outright and the venue row's "Venue · opens Google Maps" label was
+     clipped, which left a link with no visible label and no affordance.
+     Both are restored and restyled in the r63 block at the end of this file. */
+  html body.is-home .phhero__credit { display: block !important; position: absolute; top: 10px !important; right: 10px; bottom: auto !important; font-size: 1rem !important; padding: 2px 10px; }
+
+  /* 5 · numbers: small cards, always 2 per row */
+  html body .nband__list { grid-template-columns: 1fr 1fr !important; gap: 10px; }
+  html body .nband__list li { grid-template-columns: 1fr !important; grid-template-rows: auto; row-gap: 4px; padding: 12px 12px 14px; border-radius: 16px; }
+  html body .nband__ic { grid-row: auto; width: 36px; height: 36px; border-radius: 11px; margin-bottom: 4px; }
+  html body .nband__ic .lucide { width: 20px; height: 20px; }
+  html body .nband__list b { font-size: 1.45rem !important; line-height: 1.1; }
+  html body .nband__list li > span:last-child { font-size: 1rem; line-height: 1.3; }
+
+  /* 6 · explore cards: the tag sits under the photo, not on it */
+  html body .pcard__tag { margin-top: 0 !important; position: static; text-transform: none; letter-spacing: 0 !important; font-size: 1rem !important;
+    padding: 3px 10px; white-space: nowrap; overflow-wrap: normal; max-width: 100%; }
+
+  /* 7 · about: all four photos whole (they are 16:9), 2 per row */
+  html body .about-c__pics { grid-template-columns: 1fr 1fr !important; grid-template-rows: none !important; grid-auto-rows: auto; }
+  html body .about-c__pics li { grid-row: auto !important; grid-column: auto !important; }
+  html body .about-c__pics img { height: auto !important; aspect-ratio: 16 / 9; object-fit: cover; }
+
+  /* 8 · every section heading left-aligned, like the rest */
+  html body .sec-head--center { justify-content: flex-start; text-align: left; }
+  html body .sec-head--center > div > p { margin-left: 0; margin-right: 0; }
+  html body.js .sec-head--center h2::after, html body .sec-head--center h2::after { margin-left: 0 !important; margin-right: auto !important; transform-origin: left; }
+  html body .regcard { text-align: left; }
+  html body .regcard > .kicker { justify-content: flex-start; }
+
+  /* 9 · real moments: no text on the photos (captions stay for screen readers) */
+  html body .mosaic figcaption { position: absolute !important; width: 1px; height: 1px; padding: 0 !important; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; background: none !important; }
+  html body .mosaic figure::after, html body .mosaic figure::before { display: none !important; }
+
+  /* 10 · registration cards: 2 per row, compact */
+  html body .regbtns--big { grid-template-columns: 1fr 1fr !important; gap: 10px; }
+  html body .regbtns--big > li { max-width: none !important; }
+  html body .regbtns--big > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  html body .regbtns--big .regbtn { padding: 14px 10px 12px; gap: 8px; border-radius: 18px; }
+  html body .regbtns--big .regbtn__ic { width: 44px; height: 44px; border-radius: 14px; }
+  html body .regbtns--big .regbtn__ic .lucide { width: 22px; height: 22px; }
+  html body .regbtns--big .regbtn b { font-size: 1.05rem; line-height: 1.25; }
+
+  /* 11 · long paragraphs: 2 lines + "…" and Read more (set up by site.js; not the motto) */
+  html body main p.is-clamped:not(.is-open) { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; margin-bottom: 4px; }
+  html body .more-btn { display: inline-flex; align-items: center; min-height: 44px; margin: 0 0 14px; padding: 0 2px; border: 0; background: none; color: inherit;
+    font: 700 1.0625rem var(--f-body); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; cursor: pointer; }
+}
+@media (max-width: 360px) {
+  html body .mbar { padding-right: 156px; }
+  html body:has(.dock__btn--mic:not([hidden])) .mbar { padding-right: 202px; }
+  html body .dock { gap: 6px; }
+  html body .dock__btn { width: 40px; height: 40px; }
+  html body .pgrid { grid-template-columns: 1fr !important; }
+}
+@media (max-width: 860px) {
+  /* the AI-image label belongs on the photo's corner, so position it against the hero, not the text block */
+  html body.is-home .phhero { position: relative; }
+  html body.is-home .phhero__inner { position: static !important; }
+}
+@media (max-width: 860px) { html body .totop { display: none !important; } }
+@media (max-width: 1140px) {
+  /* open menu sits ABOVE the dark overlay (the menu lives inside the header, so lift the header while it is open) */
+  html body:has(.nav.is-open) .hdr { z-index: 130 !important; }
+  html body:has(.nav.is-open) .hdr::after { display: none; }
+  /* buttons at the bottom of the menu keep their button look */
+  html body .hdr .nav .nav__mobile-cta .btn { display: flex !important; align-items: center; justify-content: center; gap: 10px; min-height: 56px; border-radius: 999px; font-size: 1.15rem !important; }
+  html body .hdr .nav .nav__mobile-cta .btn--red { background: #b8231b !important; color: #fff !important; border: 0; }
+  html body .hdr .nav .nav__mobile-cta .btn--line { background: #fff !important; color: var(--ink) !important; border: 2px solid var(--ink) !important; }
+}
+
+/* =====================================================================
+   r33 · PHONE ONLY (≤ 860px): nothing fixed at the bottom; accessibility buttons back on the right edge
+   (small, flush to the edge, page text kept clear of them); smaller side menu.
+   ===================================================================== */
+@media (max-width: 860px) {
+  html body { padding-bottom: 0 !important; }
+  html body .mbar { display: none !important; }
+
+  /* dock: vertical, centred on the right edge, 40px buttons with only the left corners rounded */
+  html body .dock { top: 50% !important; bottom: auto !important; right: 0 !important; left: auto !important;
+    transform: translateY(-50%) !important; flex-direction: column; gap: 6px; z-index: 96; }
+  html body .dock__btn { width: 40px; height: 40px; border-radius: 12px 0 0 12px; border-width: 2px; border-right-width: 0; box-shadow: 0 6px 16px -8px rgba(22,19,42,.5); }
+  html body .dock__btn .lucide { width: 20px; height: 20px; }
+  html body .dock__list { top: 50% !important; bottom: auto !important; right: calc(100% + 8px) !important; left: auto !important;
+    transform: translateY(-50%) !important; max-height: 70vh; overflow-y: auto; }
+  /* keep words out from under the buttons: page content gets a right margin the width of the buttons */
+  html body main .wrap, html body .ftr3 .wrap, html body .ftr3__main, html body .ftr3__copy { padding-right: 52px !important; }
+
+  /* menu: a side panel, not a full-screen cover; tighter spacing, text still 18px */
+  html body .nav { width: min(82vw, 330px) !important; padding: 64px 18px 24px !important; }
+  html body .nav__close { top: 12px !important; right: 12px !important; }
+  html body .hdr .nav > ul > li > a, html body .hdr .nav > ul > li > .nav__toggle { min-height: 50px; font-size: 1.125rem !important; padding: 0 2px; }
+  html body .hdr .nav .mega__list a, html body .hdr .nav .dd a { font-size: 1.0625rem !important; min-height: 48px; }
+  html body .hdr .nav .nav__mobile-cta { gap: 10px; margin-top: 18px; }
+  html body .hdr .nav .nav__mobile-cta .btn { min-height: 48px; font-size: 1.0625rem !important; padding: 0 14px; }
+}
+@media (max-width: 860px) { html body.is-home .phhero__credit { right: auto !important; left: 10px !important; } }
+
+/* =====================================================================
+   r34 · PHONE ONLY (≤ 860px)
+   ===================================================================== */
+@media (max-width: 860px) {
+  /* dark date bar folds away after scrolling down (site.js adds .is-compact), back at the top */
+  html body .hdr--a .hdr__top { max-height: 64px; overflow: hidden; transition: max-height .25s ease; }
+  html body .hdr--a.is-compact .hdr__top { max-height: 0; }
+
+  /* numbers: centred band, short cards — icon left, number + label beside it */
+  html body main .nband .wrap { padding-left: 16px !important; padding-right: 16px !important; }
+  html body .nband__list { gap: 10px; }
+  html body .nband__list li { grid-template-columns: auto minmax(0, 1fr) !important; grid-template-rows: auto auto; column-gap: 10px; row-gap: 0;
+    align-items: center; padding: 10px 12px !important; min-height: 0; }
+  html body .nband__ic { grid-row: 1 / span 2 !important; grid-column: 1; margin: 0 !important; width: 36px; height: 36px; }
+  html body .nband__list b { grid-column: 2; align-self: end; font-size: 1.3rem !important; }
+  html body .nband__list li > span:last-child { grid-column: 2; align-self: start; font-size: 1rem; line-height: 1.25; }
+
+  /* registration: one card per line, full width — icon · title · arrow (client reference 2026-10-30) */
+  html body .regcard { padding-left: 14px !important; padding-right: 14px !important; }
+  html body .regbtns--big { grid-template-columns: 1fr !important; gap: 12px; }
+  html body .regbtns--big > li { max-width: none !important; grid-column: auto !important; }
+  html body .regbtns--big .regbtn { display: flex !important; flex-direction: row; align-items: center; gap: 14px; min-height: 0; padding: 14px 16px !important;
+    border: 0 !important; border-radius: 18px; background: #fff !important; box-shadow: 0 10px 24px -14px rgba(22,19,42,.35) !important; text-align: left; }
+  html body .regbtns--big .regbtn__ic { flex: none; width: 46px !important; height: 46px !important; border-radius: 14px; }
+  html body .regbtns--big .regbtn > span:nth-child(2) { flex: 1; min-width: 0; }
+  html body .regbtns--big .regbtn b { font-size: 1.125rem !important; line-height: 1.3; }
+  html body .regbtns--big .regbtn small { display: none; }
+  html body .regbtns--big .regbtn__go { flex: none; margin-left: auto; width: 26px !important; height: 26px !important; padding: 0; background: none !important; color: var(--ink) !important; }
+}
+@media (max-width: 860px) and (prefers-reduced-motion: reduce) { html body .hdr--a .hdr__top { transition: none; } }
+@media (max-width: 860px) {
+  /* registration block uses the full phone width (equal 16px margins), like the number cards */
+  html body main section[aria-labelledby="final-title"] .wrap { padding-left: 16px !important; padding-right: 16px !important; }
+}
+@media (max-width: 860px) {
+  html body .regcard > .kicker, html body .regcard > h2, html body .regcard > .lead { padding-right: 36px; }
+}
+@media (max-width: 374px) {
+  /* smallest phones: keep the number text clear of the side buttons */
+  html body main .nband .wrap { padding-right: 52px !important; }
+  html body .nband__ic { display: none !important; }
+  html body .nband__list li { grid-template-columns: 1fr !important; }
+  html body .nband__list b, html body .nband__list li > span:last-child { grid-column: 1; }
+}
+
+/* =====================================================================
+   r34 · Ambassadors page with more than one person (2026-11-04).
+   Boniface Prabhu is the 2026 Brand Ambassador and leads the page; Vaikom Vijayalakshmi
+   follows. Two identical .amb-b blocks stacked would read as one repeated template, so the
+   second mirrors: picture right, text left. Below 860px .amb-b is already one column
+   (line 1730) and the flip must not reorder it there, or the name would fall under the
+   wrong portrait — hence the order reset inside the narrow breakpoint.
+   ===================================================================== */
+/* The portrait is roughly half the height of the bio beside it. With the inherited
+   `align-items: center` (line 1710) that left ~330px of dead space above AND below the picture,
+   which is what read as a huge gap. Top-aligned, and the column gap cut from 72px to 44px. */
+.amb-b { align-items: start !important; gap: clamp(22px, 2.8vw, 44px) !important; }
+/* Mirroring needs the track widths swapped as well as the order. With order alone the figure
+   lands in the second cell — which is the wide 1fr track — so the portrait stretched and the
+   bio was squeezed into the narrow 460px column. */
+.amb-b--flip { grid-template-columns: minmax(0, 1fr) minmax(280px, 460px); }
+.amb-b--flip > figure { order: 2; }
+.amb-b--flip > div { order: 1; }
+
+/* Boniface has three paragraphs, so his facts run full width underneath in auto-fitting columns.
+   That makes the picture column and the text column near enough the same height, which is what
+   actually removes the gap — stretching one column only moves the hole, it does not close it.
+   `order: 3` matters: the flipped block sets order 1 and 2 on its text and picture, so without
+   it this list keeps the default 0 and jumps above them both. */
+.amb-b > .bio__facts--row { grid-column: 1 / -1; order: 3; margin-top: 0; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); }
+
+/* Honours block. The collage is tall and the speaking shot short, so the right column carries
+   the pull quote as well — without it the row ended in a column of dead space beside the collage. */
+/* `stretch`, not `start`: the columns must be the same height before the `1fr` row in the right
+   column has any leftover space to hand the cards. With `start` each column sized to its own
+   content, so the cards could never reach the bottom of the collage. */
+.amb-honours { margin-top: clamp(22px, 2.6vw, 34px); display: grid; gap: clamp(18px, 2.4vw, 28px); grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr); align-items: stretch; }
+.amb-honours__main, .amb-honours__side { display: grid; gap: clamp(20px, 3vw, 30px); align-content: start; min-width: 0; }
+/* The right column is the shorter of the two, so the cards take whatever height is left over and
+   spread into it. `1fr` gives the list the leftover space and `space-between` distributes the
+   cards through it, so the column always ends level with the collage instead of stopping short —
+   no hand-tuned padding that would drift the moment an image or a caption changes length. */
+.amb-honours__side { grid-template-rows: auto 1fr; align-content: stretch; }
+/* Packed tight rather than spread: these are a single block of credentials, so they should read
+   as one unit. The 2px borders add back most of the height the spread was filling. */
+.amb-honours .bio__facts { margin-top: 0; align-content: start; gap: 10px; }
+.amb-honours .bio__facts li {
+  padding: 18px; font-size: 1.18rem; line-height: 1.4;
+  /* !important: line 2299 forces weight 400 on every .bio__facts li site-wide. */
+  font-weight: 700 !important;
+  border: 2px solid var(--purple);
+  background: var(--paper);
+}
+.amb-honours figure { margin: 0; display: grid; gap: 10px; align-content: start; }
+
+/* Highlighted card, not a bare left rule: it is the one thing on the page in his own voice, and
+   pinched up against the collage it read as cramped. Tinted panel, purple border, and real room
+   inside so the words have space to breathe. */
+.amb-quote {
+  margin: 0;
+  padding: clamp(22px, 2.6vw, 32px) clamp(22px, 2.6vw, 34px);
+  border: 2px solid var(--purple);
+  border-left-width: 6px;
+  border-radius: 20px;
+  background: var(--purple-tint);
+}
+.amb-quote p {
+  margin: 0 0 16px;
+  font-family: var(--f-display);
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--ink);
+}
+.amb-quote cite { font-style: normal; font-weight: 700; font-size: 1rem; letter-spacing: .06em; text-transform: uppercase; color: var(--purple-ink); }
+.amb-honours img { width: 100%; height: auto; display: block; border-radius: 20px; border: 4px solid #fff; box-shadow: 0 22px 44px -26px rgba(22,19,42,.55); }
+.amb-honours figcaption { font-size: .95rem; line-height: 1.5; color: var(--ink-2); }
+@media (max-width: 860px) {
+  .amb-honours { grid-template-columns: 1fr; }
+  .amb-b--flip > figure, .amb-b--flip > div { order: 0; }
+}
+
+/* The two ambassador bios sat 106px apart (63px section padding + 43px). They are one list,
+   not two unrelated sections, so the join is closed up and marked with a hairline instead. */
+html body main .sec--amb { padding-top: clamp(26px, 2.8vw, 40px); padding-bottom: clamp(26px, 2.8vw, 40px); }
+html body main .sec--amb + .sec--amb { padding-top: clamp(22px, 2.4vw, 34px); border-top: 1px solid var(--line); }
+
+/* Brand Ambassador strip on the home page. The collage is tall and portrait-ish, so it takes the
+   narrower track and the text sits beside it, top-aligned — the same mistake as the ambassadors
+   page (centred items leaving holes above and below) is avoided here from the start. */
+/* The collage is portrait and the text is not, so centring left ~80px of dead space above AND
+   below the text, on top of the section padding. The picture column is narrower now and the text
+   distributes into the height that remains, which reads as deliberate spacing rather than a hole. */
+.amb-strip__in { display: grid; grid-template-columns: minmax(0, 0.4fr) minmax(0, 1fr); gap: clamp(22px, 3vw, 44px); align-items: stretch; }
+.amb-strip__pic { margin: 0; }
+.amb-strip__pic img { width: 100%; height: auto; display: block; border-radius: 22px; border: 5px solid #fff; box-shadow: 0 26px 52px -28px rgba(22,19,42,.6); }
+/* Natural spacing now that the column has enough content to fill its height. space-between
+   was padding the difference with 44px between every element, which is what read as big gaps
+   above and below the text. */
+.amb-strip__txt { min-width: 0; display: grid; gap: 0; align-content: center; }
+.amb-strip__txt h2 { margin: 0 0 .18em; }
+.amb-strip__txt .lead { margin: 0 0 .6em; font-weight: 700; color: var(--purple-ink); }
+.amb-strip__txt p { margin: 0 0 18px; }
+.amb-strip__txt .btn { justify-self: start; }
+@media (max-width: 860px) {
+  .amb-strip__in { grid-template-columns: 1fr; }
+}
+.amb-strip__quote { margin: 0 0 20px; padding: 2px 0 2px 18px; border-left: 4px solid var(--purple); }
+.amb-strip__quote p { margin: 0; font-family: var(--f-display); font-size: 1.15rem; line-height: 1.4; font-weight: 600; color: var(--ink); }
+
+/* r36 · nav tightening (see note below) */
+@media (min-width: 1141px) and (max-width: 1199px) {
+  html body .hdr.hdr--a .hdr__main .nav > ul > li > a,
+  html body .hdr.hdr--a .hdr__main .nav > ul > li > .nav__toggle { font-size: 1rem !important; padding: 0 4px !important; }
+  html body .hdr.hdr--a .hdr__main .hdr__reg--main { padding: 0 14px; margin-left: 2px; }
+}
+
+/* =====================================================================
+   r41 · Countdown and the numbers as two separate bands again (2026-11-04). Replaces r40.
+   r40 merged them into one card; they read better apart, so this splits them while keeping the
+   compact clock from r40 rather than returning to the plain boxes of r35.
+
+   Colour: the numbers band used to put a saturated 2px outline round all four items plus a tinted
+   icon chip in each — four boxes competing at equal weight. They are hairline-divided columns now
+   and the brand colour survives on the icon alone, which is enough to tell them apart.
+   ===================================================================== */
+@property --p { syntax: '<number>'; inherits: false; initial-value: 0; }
+
+/* ---------------------------------------------------------------
+   1b · countdown band
+   --------------------------------------------------------------- */
+.cdown { background: var(--mist); padding-block: clamp(18px, 2.2vw, 28px); }
+.cdown__card {
+  position: relative; overflow: hidden;
+  display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center; gap: clamp(14px, 2vw, 30px);
+  padding: clamp(14px, 1.6vw, 20px) clamp(18px, 2.4vw, 30px);
+  border-radius: 22px;
+  background: linear-gradient(118deg, #1d1840 0%, #3b2f73 46%, #1b6b6c 100%);
+  box-shadow: 0 22px 46px -24px rgba(10, 8, 30, .6);
+  color: #fff;
+}
+/* Slow highlight drifting across the card, so it reads as live between ticks. */
+.cdown__card::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .075) 50%, transparent 60%);
+  transform: translateX(-70%); animation: cd-sheen 9s ease-in-out infinite;
+}
+@keyframes cd-sheen { 0%, 14% { transform: translateX(-70%); } 86%, 100% { transform: translateX(70%); } }
+
+.cdown__hero { display: flex; align-items: center; gap: 12px; position: relative; z-index: 1; }
+.cdown__big {
+  font-family: var(--f-display); font-weight: 700; letter-spacing: -0.03em;
+  font-size: clamp(2.4rem, 3.8vw, 3.4rem); line-height: .86; color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+/* The <br> already splits this onto two lines; nowrap stops "to go" breaking again. */
+.cdown__biglabel {
+  font-size: 1rem; line-height: 1.2; font-weight: 700; color: #d7cff4;
+  text-transform: uppercase; letter-spacing: .1em; white-space: nowrap;
+}
+.cdown__rule { width: 1px; align-self: stretch; min-height: 54px; background: rgba(255, 255, 255, .2); position: relative; z-index: 1; }
+
+.cdown__grid { list-style: none; margin: 0; padding: 0; display: flex; gap: clamp(10px, 1.3vw, 18px); position: relative; z-index: 1; }
+.cdown__grid li { display: grid; justify-items: center; gap: 6px; }
+.cdown__dial { --p: 0; position: relative; display: grid; place-items: center; width: clamp(54px, 4.3vw, 64px); aspect-ratio: 1; }
+/* The ring: a conic sweep masked into an annulus. --p is written by the countdown script, and
+   @property above makes it an animatable number so the sweep glides instead of jumping. */
+.cdown__dial > i {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from -90deg, #7de3e4 calc(var(--p) * 1turn), rgba(255, 255, 255, .16) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  transition: --p .45s linear;
+}
+.cdown__dial > b {
+  font-family: var(--f-display); font-weight: 700; font-variant-numeric: tabular-nums;
+  font-size: clamp(1.2rem, 1.8vw, 1.6rem); line-height: 1; color: #fff;
+}
+/* 1rem = the 16px floor from r31. */
+.cdown__grid small { font-size: 1rem; line-height: 1.2; color: #ded7f5; white-space: nowrap; }
+.cdown__cta { white-space: nowrap; position: relative; z-index: 1; justify-self: end; }
+
+/* Each figure lifts into place as it changes — the only cue that hours and minutes moved. */
+@keyframes cd-roll { from { opacity: 0; transform: translateY(-42%); } to { opacity: 1; transform: translateY(0); } }
+.cdown__card b.is-tick { animation: cd-roll .34s cubic-bezier(.2, .7, .2, 1) both; }
+.cdown__live { margin: 0; font-family: var(--f-display); font-size: clamp(1.2rem, 2.2vw, 1.7rem); font-weight: 700; color: #fff; position: relative; z-index: 1; }
+
+@media (max-width: 1040px) {
+  .cdown__card { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 16px; }
+  .cdown__rule { display: none; }
+  .cdown__cta { justify-self: center; }
+}
+@media (max-width: 560px) {
+  .cdown__card { border-radius: 18px; }
+  .cdown__grid { width: 100%; justify-content: space-between; gap: 8px; }
+  .cdown__cta { width: 100%; justify-content: center; }
+}
+
+/* ---------------------------------------------------------------
+   2 · numbers band — hairline columns, not four outlined boxes
+   --------------------------------------------------------------- */
+.nband { background: var(--paper); padding-block: clamp(22px, 2.8vw, 40px); border-bottom: 1px solid var(--line); }
+.nband .nband__list {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.nband .nband__list li {
+  /* Explicit single column: the base .nband__list li rule supplies `auto 1fr` for the old
+     icon-beside-text band, which would otherwise leak through and knock the stack off centre. */
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto;
+  justify-items: center; align-content: start; gap: 6px;
+  padding: clamp(6px, 1vw, 14px) clamp(10px, 1.4vw, 20px);
+  text-align: center;
+  background: none; border: 0; border-radius: 0; box-shadow: none;
+  border-left: 1px solid var(--line);
+}
+.nband .nband__list li:first-child { border-left: 0; }
+.nband .nband__list li:hover { transform: none; box-shadow: none; }
+.nband .nband__ic {
+  display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px;
+  background: var(--tint, var(--mist)); color: var(--tone); margin-bottom: 2px;
+}
+.nband .nband__ic .lucide { width: 22px; height: 22px; }
+.nband .nband__list li.t-red { --tint: var(--red-tint); }
+.nband .nband__list li.t-purple { --tint: var(--purple-tint); }
+.nband .nband__list li.t-teal { --tint: var(--teal-tint); }
+.nband .nband__list li.t-amber { --tint: #fdf3dc; }
+.nband .nband__list b {
+  font-family: var(--f-display); font-weight: 700; line-height: 1;
+  font-size: clamp(1.7rem, 2.8vw, 2.5rem); letter-spacing: -0.02em;
+  color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.nband .nband__list li > span:last-child { font-size: 1rem; line-height: 1.3; color: var(--ink-2); }
+
+@media (max-width: 860px) {
+  /* Two per row, and the divider moves to whichever edges are now interior. */
+  .nband .nband__list { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: clamp(14px, 3vw, 22px); }
+  .nband .nband__list li { border-left: 0; }
+  .nband .nband__list li:nth-child(even) { border-left: 1px solid var(--line); }
+}
+@media (max-width: 380px) {
+  .nband .nband__list { grid-template-columns: 1fr; }
+  .nband .nband__list li:nth-child(even) { border-left: 0; }
+}
+
+/* Three credentials under the intro on the home ambassador strip: real content filling the
+   column instead of distributed whitespace. */
+.amb-strip__creds { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 10px; }
+.amb-strip__creds li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; }
+.amb-strip__creds .lucide { width: 38px; height: 38px; padding: 9px; border-radius: 11px; background: var(--purple-tint); color: var(--purple-ink); }
+.amb-strip__creds span { min-width: 0; font-size: 1rem; line-height: 1.3; color: var(--ink-2); }
+.amb-strip__creds b { display: block; font-weight: 700; color: var(--ink); }
+
+/* =====================================================================
+   r42 · the brand-ambassador eyebrow, enlarged (2026-11-05)
+   "BRAND AMBASSADOR · ABILITIES INDIA EXPO 2026" was sitting at the site-wide 16px label floor,
+   smaller than the body copy under it, so the line that says who he is to this expo read as fine
+   print. It carries the title now: two classes plus the element beat r31's `html body .kicker`
+   !important, which is the only reason the size takes effect at all.
+   The .kicker base already sets flex-wrap/row-gap, so the longer line wraps instead of overflowing.
+   ===================================================================== */
+html body p.kicker.kicker--amb {
+  font-size: clamp(1.125rem, .5vw + 1rem, 1.375rem) !important;
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: .06em !important;
+  color: var(--purple-ink);
+  margin-bottom: 14px;
+}
+/* The three dots scale with it rather than hanging below the cap height. */
+html body p.kicker.kicker--amb::before { width: 12px; height: 12px; box-shadow: 16px 0 0 var(--teal), 32px 0 0 var(--red); margin-right: 34px; }
+@media (max-width: 480px) {
+  html body p.kicker.kicker--amb::before { width: 10px; height: 10px; box-shadow: 14px 0 0 var(--teal), 28px 0 0 var(--red); margin-right: 30px; }
+}
+/* The champion line is the title now, not a caption — it gets the same weight on the ambassador
+   page that it already had in the home strip. */
+html body .amb-b .lead { font-weight: 700; color: var(--purple-ink); }
+
+/* =====================================================================
+   r43 · participation fees (2026-11-05)
+   The organiser's fee list, shown on every registration page above the Register button. Built as a
+   list rather than a table: four columns of numbers cannot reflow to 320px without a scroll
+   container, and a list of rows stacks cleanly instead.
+   The money is the loudest thing in each row — it is what the visitor came to find.
+   ===================================================================== */
+.fees { margin: 30px 0 34px; }
+.fees__h { margin: 0 0 .35em; }
+.fees__intro { margin: 0 0 18px; color: var(--ink-2); }
+
+.fees__grp { margin: 0 0 18px; padding: clamp(16px, 1.8vw, 22px); border: 1px solid var(--line); border-radius: 18px; background: var(--paper); }
+.fees__grp--solo { padding-top: clamp(10px, 1.2vw, 14px); }
+.fees__grp:last-of-type { margin-bottom: 18px; }
+.fees__name { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: clamp(1.15rem, 1.4vw, 1.35rem); color: var(--tone, var(--ink)); }
+.fees__name .lucide { width: 34px; height: 34px; padding: 7px; border-radius: 10px; background: var(--tint, var(--mist)); color: var(--tone, var(--ink)); flex: none; }
+
+.fees__list { list-style: none; margin: 0; padding: 0; }
+.fees__list li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: baseline; gap: 6px clamp(12px, 1.6vw, 22px);
+  padding: 12px 0; border-top: 1px solid var(--line);
+}
+.fees__list li:first-child { border-top: 0; padding-top: 2px; }
+.fees__what { min-width: 0; font-weight: 700; color: var(--ink); }
+.fees__calc { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; color: var(--muted); font-size: 1rem; }
+.fees__base { text-decoration: none; }
+.fees__total { font-family: var(--f-display); font-size: clamp(1.25rem, 1.7vw, 1.5rem); font-weight: 700; line-height: 1.1; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.fees__inc-h { margin: 16px 0 10px; font-weight: 700; color: var(--ink); }
+.fees__inc { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+.fees__inc li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 10px; }
+.fees__inc .lucide { width: 22px; height: 22px; margin-top: 2px; color: var(--tone, var(--purple)); flex: none; }
+
+.fees__note { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 10px; margin: 0; color: var(--muted); }
+.fees__note .lucide { width: 20px; height: 20px; margin-top: 3px; flex: none; }
+
+.fees--free .fees__freeline { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; margin: 0; padding: 16px 18px; border: 2px solid var(--teal); border-radius: 16px; background: var(--teal-tint); }
+.fees--free .fees__freeline .lucide { width: 28px; height: 28px; color: var(--teal-ink); flex: none; }
+.fees--free .fees__freeline b { color: var(--teal-ink); }
+
+/* The Register panel's link down to the full table. */
+.regbox__fees { display: block; margin-top: 8px; font-weight: 700; }
+
+@media (max-width: 560px) {
+  /* Label on its own line, then the sum and the amount side by side under it. */
+  .fees__list li { grid-template-columns: minmax(0, 1fr) auto; }
+  .fees__what { grid-column: 1 / -1; }
+  .fees__calc { white-space: normal; }
+}
+
+/* ---------- r44 · terms and conditions note (shown before the Register button) ---------- */
+.terms { margin: 26px 0 30px; padding: clamp(16px, 1.8vw, 22px) clamp(18px, 2vw, 24px); border: 2px solid var(--line-2); border-left: 6px solid var(--purple); border-radius: 18px; background: var(--mist); }
+.terms__h { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: clamp(1.15rem, 1.4vw, 1.3rem); }
+.terms__h .lucide { width: 32px; height: 32px; padding: 6px; border-radius: 9px; background: var(--purple-tint); color: var(--purple-ink); flex: none; }
+.terms__list { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; }
+.terms__list li { color: var(--ink-2); }
+
+/* ---------- r47 · "good to know" panel: timings, meal times, certificates ---------- */
+.ipanel { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: clamp(14px, 1.8vw, 22px); align-items: start; }
+.ipanel > * { padding: clamp(18px, 2vw, 24px); border: 1px solid var(--line); border-radius: 18px; background: var(--paper); }
+.ipanel h3 { margin: 0 0 10px; font-size: clamp(1.1rem, 1.3vw, 1.25rem); }
+
+.ipanel__clock { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px; background: var(--purple-tint); border-color: var(--purple); }
+.ipanel__clock .lucide { width: 46px; height: 46px; padding: 10px; border-radius: 14px; background: var(--paper); color: var(--purple-ink); flex: none; }
+.ipanel__clock p { margin: 0 0 2px; font-size: 1rem; color: var(--ink-2); }
+.ipanel__clock b { font-family: var(--f-display); font-size: clamp(1.3rem, 1.9vw, 1.6rem); line-height: 1.1; color: var(--ink); white-space: nowrap; }
+
+/* Rows of label + time. A dl keeps the pairing readable to a screen reader. */
+.ipanel__tbl dl { margin: 0; display: grid; gap: 0; }
+.ipanel__tbl dl > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 11px 0; border-top: 1px solid var(--line); }
+.ipanel__tbl dl > div:first-child { border-top: 0; padding-top: 0; }
+.ipanel__tbl dt { min-width: 0; color: var(--ink-2); }
+.ipanel__tbl dd { margin: 0; font-weight: 700; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.ipanel__note { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; }
+.ipanel__note .lucide { width: 44px; height: 44px; padding: 10px; border-radius: 14px; background: var(--teal-tint); color: var(--teal-ink); flex: none; }
+.ipanel__note p { margin: 0; color: var(--ink-2); }
+/* "What we provide" — itemised list inside the info panel (Cultural Fest). */
+.ipanel__gives { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+/* When the list IS the panel card, it must keep the card's padding. `.ipanel > *` sets that padding
+   and the 1px border, but `.ipanel__gives` above resets padding to 0 to kill the default <ul> indent,
+   and it wins on source order at equal specificity. On /expo/cultural-fest/ - the one page where the
+   list is a direct child of .ipanel - that left the Stage / Lighting / MC icons sitting 1px from the
+   card edge, overlapping its border. The child combinator restores the padding only in that case, so
+   a .ipanel__gives nested inside another card is untouched. */
+.ipanel > .ipanel__gives { padding: clamp(18px, 2vw, 24px); }
+.ipanel__gives li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 13px; }
+.ipanel__gives .lucide { width: 40px; height: 40px; padding: 9px; border-radius: 12px; background: var(--red-tint); color: var(--red-ink); flex: none; }
+.ipanel__gives span { min-width: 0; font-weight: 700; color: var(--ink); }
+
+/* ---------- r51 · photo credit line (CC BY-SA attribution) ---------- */
+/* Photo credit. 1rem read as body copy sitting under the picture; .8rem is the conventional size for
+   an attribution line. The text itself must stay: the KTPO photograph is CC BY-SA 4.0, so dropping
+   the credit while keeping the image would breach the licence. Replace the photograph to remove it. */
+.credit { margin-top: 8px; font-size: .8rem; line-height: 1.4; color: var(--muted); }
+.credit a { color: inherit; }
+.venue-b__img .credit, .kabout__img .credit { padding: 0 2px; }
+
+/* =====================================================================
+   r54 · seminar pass chooser — pass type, category, duration, then Continue
+   ===================================================================== */
+.pchoose { margin: 30px 0 34px; }
+.pchoose__h { margin: 0 0 .35em; }
+.pchoose__intro { margin: 0 0 20px; color: var(--ink-2); }
+
+.pchoose__step { margin: 0 0 18px; padding: clamp(16px, 1.8vw, 22px); border: 1px solid var(--line); border-radius: 18px; background: var(--paper); }
+.pchoose__step[hidden] { display: none; }
+.pchoose__step > legend { display: flex; align-items: center; gap: 11px; padding: 0 6px; font-weight: 700; font-size: clamp(1.05rem, 1.2vw, 1.2rem); color: var(--ink); }
+.pchoose__n { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--purple); color: #fff; font-size: 1rem; font-weight: 700; flex: none; }
+
+.pchoose__opts { display: grid; gap: 10px; margin-top: 14px; }
+.pchoose__rates { display: grid; gap: 10px; margin-top: 14px; }
+.pchoose__rates[hidden] { display: none; }
+.pchoose__gl { margin: 0 0 2px; font-weight: 700; color: var(--purple-ink); }
+
+/* One option row: the native radio stays, so keyboard and screen readers work unchanged. */
+.popt { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 13px;
+  padding: 14px 16px; border: 2px solid var(--line); border-radius: 14px; cursor: pointer; background: var(--paper); }
+.popt:hover { border-color: var(--line-2); }
+.popt input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--purple); flex: none; cursor: pointer; }
+.popt:has(input:checked) { border-color: var(--purple); background: var(--purple-tint); }
+.popt:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.popt__body { min-width: 0; display: grid; gap: 3px; }
+.popt__t { font-weight: 700; color: var(--ink); }
+.popt__note { font-size: 1rem; line-height: 1.4; color: var(--ink-2); }
+
+/* A rate row puts the money on the right on wide screens, underneath on a phone. */
+.popt--rate .popt__body { grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: 6px 16px; }
+.popt--rate .popt__calc { white-space: nowrap; font-size: 1rem; color: var(--muted); }
+.popt--rate .popt__total { font-family: var(--f-display); font-size: clamp(1.2rem, 1.6vw, 1.4rem); line-height: 1.1; white-space: nowrap; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.pchoose__total { margin: 4px 0 16px; padding: 14px 18px; border-radius: 14px; background: var(--mist); color: var(--ink-2); font-weight: 700; }
+.pchoose__total.is-set { background: var(--teal-tint); color: var(--teal-ink); }
+.pchoose__go[aria-disabled="true"] { opacity: .55; }
+.pchoose__note { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; margin: 16px 0 0; color: var(--muted); }
+.pchoose__note .lucide { width: 20px; height: 20px; margin-top: 3px; flex: none; }
+.regbox__chosen { display: block; margin-top: 6px; font-weight: 700; color: var(--purple-ink); }
+
+@media (max-width: 560px) {
+  .popt--rate .popt__body { grid-template-columns: minmax(0, 1fr) auto; }
+  .popt--rate .popt__t { grid-column: 1 / -1; }
+}
+
+/* r55 · the per-row booking link in a fee table. */
+.fees__list li { grid-template-columns: minmax(0, 1fr) auto auto auto; }
+.fees__book {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap;
+  padding: 7px 14px; border-radius: 999px; text-decoration: none;
+  background: var(--red-ink); color: #fff; font-weight: 700; font-size: 1rem;
+  min-height: 44px; box-sizing: border-box;
+}
+.fees__book .lucide { width: 1em; height: 1em; }
+.fees__book:hover, .fees__book:focus-visible { background: var(--ink); color: #fff; }
+@media (max-width: 700px) {
+  .fees__list li { grid-template-columns: minmax(0, 1fr) auto; }
+  .fees__book { grid-column: 1 / -1; justify-self: start; margin-top: 4px; }
+}
+
+/* r56 · WCAG 2.2 target size: the footer legal links were 22px tall. */
+.ftr3__copy a { display: inline-block; padding: 7px 6px; }
+
+
+/* =====================================================================
+   r57 - PHONE ONLY (<= 860px): the four tools move into the menu.
+   Accessibility Tools, Change language, Listen to this page and Speak to the
+   website used to float against the right edge of every phone page. Keeping
+   text out from under them cost a 52px right gutter against a 16px left one,
+   so every page read as though it were left-aligned. In the menu they have
+   room for their labels, and the gutter is even again.
+
+   DESKTOP AND TABLET ARE NOT TOUCHED. Above 860px the dock is exactly where
+   it was: same corner, same size, same order. Only the reading controls stay
+   pinned on a phone, because Pause and Stop have to be reachable with the
+   menu shut.
+   ===================================================================== */
+.dock__tools { display: flex; flex-direction: column; gap: 10px; }
+.dock__btn--stop { display: none; background: var(--ink); }
+
+@media (max-width: 860px) {
+  /* 1 - the gutter the dock used to need, handed back to the page. Applied only
+     once the tools have actually moved, so a visitor without JavaScript - whose
+     dock is still on the right edge - keeps the clearance they need. */
+  html:not([data-dock="menu"]) body main .wrap,
+  html:not([data-dock="menu"]) body .ftr3 .wrap,
+  html:not([data-dock="menu"]) body .ftr3__main,
+  html:not([data-dock="menu"]) body .ftr3__copy { padding-right: 52px !important; }
+  html[data-dock="menu"] body main .wrap,
+  html[data-dock="menu"] body .ftr3 .wrap,
+  html[data-dock="menu"] body .ftr3__main,
+  html[data-dock="menu"] body .ftr3__copy { padding-right: 16px !important; }
+
+  /* 2 - what is left in the fixed dock: Pause, and a Stop beside it. Both are
+     hidden until a reading starts, so the dock is an empty 0x0 box until then. */
+  html body .dock { gap: 8px; }
+  html body:has(.dock__btn--pause:not([hidden])) .dock__btn--stop { display: grid; }
+
+  /* 3 - the tools inside the menu: full-width rows, each with its label showing.
+     The tooltip span is the label already, so it is simply un-hidden rather than
+     duplicated - one string to translate, one string read out. */
+  html body .nav__tools { display: block; margin: 0 0 16px; padding: 0 0 16px; border-bottom: 2px solid rgba(22, 19, 42, .14); }
+  html body .nav__tools[hidden] { display: none; }
+  html body .nav__tools .dock__tools { gap: 8px; }
+  html body .nav__tools .dock__btn { display: grid; grid-template-columns: 28px 1fr; align-items: center; justify-items: start;
+    gap: 12px; width: 100%; height: auto; min-height: 52px; padding: 10px 14px; border-radius: 14px; border-width: 2px; box-shadow: none; }
+  html body .nav__tools .dock__btn:hover, html body .nav__tools .dock__btn:focus-visible { transform: none; border-radius: 14px; }
+  html body .nav__tools .dock__btn .lucide { width: 24px; height: 24px; }
+  html body .nav__tools .dock__tip { display: block; position: static !important; width: auto !important; height: auto !important;
+    clip: auto !important; overflow: visible !important; opacity: 1 !important; transform: none !important;
+    padding: 0 !important; background: none !important; box-shadow: none !important; color: inherit !important;
+    white-space: normal; text-align: left; font: 700 1.0625rem/1.25 var(--f-body); }
+  html body .nav__tools .dock__lang { position: relative; width: 100%; }
+  html body .nav__tools .dock__list { position: static !important; width: 100%; min-width: 0; margin-top: 8px;
+    transform: none !important; max-height: 44vh; overflow-y: auto; }
+}
+
+
+/* =====================================================================
+   r58 - DROPDOWN LINKS: ICON NEXT TO ITS LABEL, NOT PUSHED APART
+   ---------------------------------------------------------------------
+   In the drawer menu (<= 1140px) line 144 sets
+
+       .nav a, .nav__toggle { justify-content: space-between; }
+
+   which is right for a top-level row - the label goes left, the chevron
+   right - but '.nav a' also catches every link inside the Abilities India
+   Expo 2026 dropdown, and those are an icon followed by a label. The two
+   were pushed to opposite ends of the row, so the gap grew as the label
+   got shorter: 14px next to 'KTPO International Exhibition...' but 122px
+   next to 'Shopping Fest'. It read as a column of stray icons.
+
+   These links pack to the start instead, so the 14px gap the rule already
+   sets is the gap you see, on every row. Desktop never had the problem -
+   there the dropdown is a panel, not a drawer row - and is untouched.
+   ===================================================================== */
+@media (max-width: 1140px) {
+  html body .hdr .nav .mega__list a,
+  html body .hdr .nav .dd a { justify-content: flex-start; }
+}
+
+
+/* =====================================================================
+   r59 - NO 'ON THIS PAGE' STRIP ON A PHONE
+   ---------------------------------------------------------------------
+   Fifteen pages carry a sub navigation bar under the page head - About
+   Us, Highlights, Gallery and so on - that jumps to sections further
+   down. On a laptop it is one tidy row. On a phone the same six to ten
+   pills wrap to three or four rows and push the actual content most of a
+   screen further down, for links that only move you somewhere the
+   visitor reaches by scrolling anyway.
+
+   'display: none' and not a visually-hidden class on purpose: these are
+   links. Hiding them while leaving them focusable would put four or five
+   invisible tab stops between the page head and the first paragraph. The
+   headings they point at are all still on the page.
+
+   The breakpoint is the site's phone breakpoint (860px), the same one the
+   menu, the dock and the rest of the phone layout use. Tablets and
+   laptops keep the strip exactly as it was.
+   ===================================================================== */
+@media (max-width: 860px) {
+  html body .subnav { display: none !important; }
+}
+
+
+/* =====================================================================
+   r60 - ONE PAGE HEAD FOR THE WHOLE SITE, CENTRED
+   ---------------------------------------------------------------------
+   Until now a page head showed a photograph when the page had one sharp
+   enough, and the designed plain head when it did not - so the site had
+   two different page heads depending on what photography existed, and
+   which one you got changed every time a picture was swapped.
+
+   Now every page below the home page uses the plain head, the one the
+   ambassadors page already had, with its content centred: breadcrumbs,
+   kicker, headline, lead, the button row and the Listen control all sit
+   on the centre line. The home page keeps its photographic hero - it is
+   a different component (.phhero) and nothing here touches it.
+
+   Why centred and not left: with no photograph beside it there is no
+   longer an edge for the text to align against, and a 640px column of
+   left-aligned text against an empty right half reads as unfinished.
+   ===================================================================== */
+.phero--pic > .wrap { text-align: center; }
+.phero--pic .wrap > * { margin-left: auto; margin-right: auto; }
+.phero--pic .wrap > h1 { max-width: 20ch; }
+.phero--pic .wrap > .lead { max-width: 60ch; }
+/* the rows inside it are flex, so centring the text is not enough */
+.phero--pic .crumbs,
+.phero--pic .kicker,
+.phero--pic .tmeta,
+.phero--pic .hero__actions,
+.phero--pic .listen-ctl { justify-content: center; }
+/* r66 (10 Nov 2026): the line above never centred the breadcrumb. `.crumbs` is the <nav>, which is
+   display:block, so justify-content has nothing to act on — the flex container is the <ol> inside
+   it. Measured on /about/ before this rule: the heading and kicker were centred while the trail sat
+   hard left, 16px from the edge at 390px and 363px from it at 1366px. Centring the <ol> fixes all 49
+   pages that carry a trail, at every width. */
+.phero--pic .crumbs ol { justify-content: center; }
+/* .kicker carries a dot before its words; centred, it needs no left inset */
+.phero--pic .kicker { margin-left: auto; margin-right: auto; }
+
+/* The one photograph on the ambassadors page that is smaller than its slot.
+   299x405 as supplied, so it is capped at its own width instead of being
+   enlarged to fill the column. Raise or drop the cap when a bigger file
+   arrives. */
+.amb-strip__pic--sm { max-width: 300px; margin: 0 auto; }
+.amb-strip__pic--sm img { width: 100%; height: auto; object-fit: contain; background: #fff; }
+@media (max-width: 860px) { .amb-strip__pic--sm { max-width: 240px; } }
+
+/* r60b - the page head's own gutters are symmetric.
+   r27 gives every main .wrap 88px on the right and about 37px on the left, to
+   keep text out from under the dock. Content that is centred inside that box
+   therefore sits 25px left of the middle of the screen - uniformly, on every
+   element in the head. The head gets equal gutters instead, so its centre line
+   is the screen's centre line. It can afford to: the headline is capped at 20ch
+   and the lead at 60ch, so at 1440px the text ends around x=1110 while the dock
+   begins at x=1370. Every other section keeps r27's clearance untouched. */
+@media (min-width: 861px) {
+  html body .phero--pic > .wrap { padding-right: clamp(20px, 2.6vw, 40px); }
+}
+
+/* r60c - the page head's decoration, recomposed for centred text.
+   The deco was drawn for a headline sitting on the LEFT, with the arc and the
+   three glowing dots filling the empty right half. With the text centred they
+   land ON it: measured at six widths from 900 to 1920, .g1, .g3 and the arc all
+   crossed the headline or the lead at every one.
+
+   The headline is capped at 20ch (780px) and the lead at 60ch, both centred, so
+   the text column is 50% +/- 390px. The dots are pinned outside that column with
+   max(), which keeps them clear at wide widths and tucks them against the edge
+   at narrow ones rather than sliding off-screen. The arc moves to the centre and
+   goes wider and lower, so it reads as a backdrop beneath the words instead of a
+   shape colliding with them. */
+.phero--plain .phero__deco .g1 { right: max(24px, calc(50% - 460px)); top: 30%; }
+.phero--plain .phero__deco .g2 { right: auto; left: max(24px, calc(50% - 470px)); top: 24%; }
+.phero--plain .phero__deco .g3 { right: max(16px, calc(50% - 436px)); bottom: 24%; }
+.phero--plain .phero__deco svg { right: auto; left: 50%; transform: translateX(-50%);
+  bottom: -70px; width: clamp(300px, 46vw, 760px); opacity: .5; }
+@media (max-width: 860px) { .phero--plain .phero__deco svg { width: clamp(220px, 62vw, 320px); opacity: .4; } }
+
+/* r60d - no glowing dots on a phone.
+   r60c pins the three dots outside the centred text column. On a phone there is
+   no outside: the text runs the full width, so the max() floor puts them back on
+   top of the words - the yellow one landed on the first letter of the kicker.
+   They are decoration with nothing to say, so below 860px they go and the arc,
+   which sits behind the text rather than in it, carries the hero on its own. */
+@media (max-width: 860px) {
+  .phero--plain .phero__deco .g1,
+  .phero--plain .phero__deco .g2,
+  .phero--plain .phero__deco .g3 { display: none; }
+}
+
+
+/* =====================================================================
+   r61 - BACK TO A STANDARD TEXT SIZE
+   ---------------------------------------------------------------------
+   The site rendered a quarter larger than the browser's own default:
+   --fs was 1.25rem, so body text was 20px where every other site on the
+   web sets 16px, and the heading scale was drawn on top of that. That is
+   what makes a page read as zoomed in - less fits on a screen and the
+   layout looks inflated rather than large.
+
+   The reader's own control does the enlarging now, which is the point of
+   having one. Today's 20px is still one tap away:
+
+       default  16px      (was 20px)
+       A+       18px
+       A++      20px      <- the old default
+       A+++     22.4px
+
+   Why --fs and the heading clamps, and NOT the root: 183 font-size rules
+   in this stylesheet are set in rem at values below 1.25rem. Scaling the
+   root would drag every one of them down with it - the smallest would
+   land at 8 to 11px, far under the 16px floor this site keeps on purpose.
+   Changing --fs moves body text only, so the whole small-text layer stays
+   exactly where it is, at or above 16px.
+
+   Only the top of the scale is brought down here. Component headings
+   already sit between 1.1rem and 1.8rem (17-29px), which reads correctly
+   against 16px body text and is left alone.
+   ===================================================================== */
+:root { --fs: 1rem; }                                   /* 16px */
+@media (max-width: 860px) { :root { --fs: 1rem; } }     /* was 19px on phones */
+
+h2 { font-size: clamp(1.5rem, 3vw, 2.15rem); }
+h3 { font-size: clamp(1.1rem, 1.6vw, 1.3rem); }
+.hero h1 { font-size: clamp(2.2rem, 5.6vw, 4rem); }
+.bhero h1 { font-size: clamp(2.1rem, 5vw, 3.5rem); }
+.phhero h1 { font-size: clamp(2rem, 4.4vw, 3.5rem); }
+.phero h1, .phero--pic h1, .phero--plain h1 { font-size: clamp(1.9rem, 4.4vw, 3.5rem); }
+.intl h2 { font-size: clamp(1.5rem, 3.2vw, 2.3rem); }
+.cta-band h2 { font-size: clamp(1.45rem, 3.2vw, 2.15rem); }
+.prose h2, .prose-wide h2 { font-size: clamp(1.25rem, 2.1vw, 1.6rem); }
+.pbody h2 { font-size: clamp(1.3rem, 2.4vw, 1.75rem); }
+.zone-card h3 { font-size: clamp(1.45rem, 2.4vw, 1.9rem); }
+.persona__panel h3 { font-size: clamp(1.35rem, 2.4vw, 1.8rem); }
+.a11y h2 { font-size: 1.5rem; }
+.regbox h2, .form h2 { font-size: 1.45rem; }
+.founder h3 { font-size: 1.35rem; }
+
+
+/* =====================================================================
+   r62 - THE FIVE- AND SEVEN-COLUMN ROWS COME DOWN TO FOUR
+   ---------------------------------------------------------------------
+   Five components sat outside the site's four-column rhythm at desktop:
+
+       khl        5 (auto-fit, 6 items)
+       regbtns    5
+       regbtns--big 5
+       steps      5
+       journey-b  5
+       partners   7  - and still 7 at 1024px, 130px per logo
+
+   They are the ones with no sensible fallback: a five-track row has no
+   step between 5 and 3, and seven logos across a tablet is a smudge.
+   Everything else on the site is left exactly as it was - the 3- and
+   2-column components are 3 and 2 because their content is pairs and
+   triples, not because nobody set them.
+
+   The 5-item rows now run 4 across with the fifth centred beneath, two
+   tracks wide, instead of stranding it alone in the left column. khl
+   carries 6, so it falls 4 + 2 with no special case needed.
+   ===================================================================== */
+.khl { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.regbtns { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* .regbtns--big is deliberately NOT brought down to four - see r62d below. */
+.steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.journey-b { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.partners, .partners--b { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* the odd one out on a five-item row: centred, not stranded left.
+   .regbtns--big is excluded (r62d): its row holds all five, so there is no odd
+   one out, and a 2-track span inside a 5-track grid would push the fifth card
+   out of the row it belongs to. */
+.regbtns:not(.regbtns--big) > li:last-child:nth-child(5),
+.steps > li:last-child:nth-child(5),
+.journey-b > li:last-child:nth-child(5) { grid-column: 2 / span 2; }
+
+/* below 1100px the existing 3 / 2 / 1 steps in this stylesheet take over,
+   so nothing here needs a breakpoint of its own except partners, which
+   had none between 7 and 3. */
+@media (max-width: 1100px) {
+  .partners, .partners--b { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .khl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .partners, .partners--b { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .regbtns:not(.regbtns--big) > li:last-child:nth-child(5),
+  .steps > li:last-child:nth-child(5),
+  .journey-b > li:last-child:nth-child(5) { grid-column: auto; }
+}
+@media (max-width: 560px) {
+  .khl { grid-template-columns: 1fr; }
+}
+
+
+/* =====================================================================
+   r61b - THE REST OF THE SCALE
+   ---------------------------------------------------------------------
+   r61 brought body text and the headline down. A measured sweep of every
+   page then found eleven section headings and display numbers still drawn
+   against the old 20px body, several of them larger than the new h1 is
+   tall. Each is brought onto the same scale here.
+
+       .regcard h2    51.2 -> 34px      'Find your registration'
+       .kabout h2     44.8 -> 34px
+       .motto-c quote 43.2 -> 32px
+       .kout__h       41.6 -> 34px
+       .nband b       40   -> 32px      the four statistics
+       .bio__text h2  38.4 -> 34px
+       .motto-b quote 44.8 -> 32px
+       .cdown__big    54.4 -> 44px      the countdown, still the loudest
+                                        thing on the page but now under h1
+
+   Measured floor after both passes: nothing on the site renders under
+   16px, which is the point of moving --fs rather than the root.
+   ===================================================================== */
+.regcard h2 { font-size: clamp(1.5rem, 3vw, 2.15rem); }
+.kabout h2 { font-size: clamp(1.5rem, 3vw, 2.15rem); }
+.kout__h { font-size: clamp(1.45rem, 2.8vw, 2.15rem); }
+.bio__text h2 { font-size: clamp(1.4rem, 2.6vw, 2.15rem); }
+.motto-c blockquote p { font-size: clamp(1.25rem, 2.6vw, 2rem); }
+.motto-b blockquote p { font-size: clamp(1.25rem, 2.6vw, 2rem); }
+.nband__list b { font-size: clamp(1.3rem, 2vw, 2rem); }
+.cdown__big { font-size: clamp(2rem, 3vw, 2.75rem); }
+
+/* r61c - the statistics band sets its numbers twice, and the second rule
+   (.nband .nband__list b) outranks the plain one, so r61b's cap never
+   applied. Matched here at the same specificity. */
+.nband .nband__list b { font-size: clamp(1.3rem, 2vw, 2rem); }
+
+/* r62b - restore the narrow-width steps r62 trampled.
+   r62's base rules are appended at the END of this stylesheet, and a media
+   query adds no specificity, so .steps { repeat(4,...) } here outranked the
+   .steps { repeat(2,...) } sitting in the 1100px block hundreds of lines
+   above. Measured result: steps stayed multi-column at 390px and journey-b
+   stayed at FOUR across on a phone. Both ladders are restated here, below
+   the base rule, at the breakpoints they originally used. */
+@media (max-width: 1100px) {
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .journey-b { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .regbtns { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .journey-b { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .steps { grid-template-columns: 1fr; }
+  .regbtns { grid-template-columns: 1fr 1fr; }
+}
+
+/* r62c - .regbtns--big is declared with !important at line 1923 and again in
+   three !important breakpoints below it, so r62's plain rule never applied and
+   the band stayed five across. Matched with !important here, and the whole
+   ladder restated afterwards: a later rule of equal weight wins, so overriding
+   only the base would have flattened every breakpoint to four.
+
+   r62d (9 Nov 2026, organiser's request): "Find your registration" on the home
+   page goes BACK to five across on desktop - the five cards are the site's five
+   registration categories and splitting them 4 + 1 reads as though the fifth is
+   an afterthought. Only this component is changed; .regbtns, .steps, .journey-b
+   and .partners keep r62's four-column rhythm. The 5 -> 3 -> 2 -> 1 ladder below
+   is unchanged, so 1100px and under behave exactly as before. Measured at
+   1140-1920px: five tracks of 196-284px, every label on one line, no overflow. */
+.regbtns--big { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+@media (max-width: 1100px) { .regbtns--big { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+@media (max-width: 700px)  { .regbtns--big { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+@media (max-width: 420px)  { .regbtns--big { grid-template-columns: 1fr !important; } }
+
+
+/* =====================================================================
+   r63 - HOME HERO: CONTRAST, LINK AFFORDANCE AND THE MISSING LEAD
+   ---------------------------------------------------------------------
+   Five defects from a measured pass over the mobile home hero at 412px.
+   Every ratio quoted below was computed from the actual rendered colours,
+   not estimated from a screenshot.
+
+   Note for whoever reads this next: a screenshot of the client preview
+   showed the hero photograph cropped through the visitors' heads. That is
+   NOT reproducible on this build - the preview is serving an older
+   stylesheet. The photo renders whole here (1920x1074 into a 1920/1074
+   box, no crop), so nothing in this block touches the image geometry.
+   ===================================================================== */
+
+/* r63a - the edition badge failed 1.4.3 at two of its three gradient stops.
+   White text measured against the stops as they were:
+
+       #e5352b   4.31:1   fail (1.4.3 wants 4.5:1)
+       #8a4fd0   5.11:1   pass
+       #2bb3b4   2.56:1   fail, badly
+
+   The gradient now runs on the palette's own -ink variants - the stops this
+   stylesheet already pairs with white text elsewhere, so no new colour
+   enters the system (.btn--red is var(--red-ink) carrying white). Measured
+   after: #b8231b 6.38:1, #4f4185 8.65:1, #1b6b6c 6.23:1, and every
+   interpolated point between them sits inside that range.
+
+   The glow keeps the original bright red: the pill still reads as
+   celebratory against the dark panel, it just no longer does so in text
+   nobody with low vision can read. */
+.edition-tag {
+  background: linear-gradient(90deg, var(--red-ink), var(--purple-ink) 55%, var(--teal-ink));
+  box-shadow: 0 8px 24px -8px rgba(229, 53, 43, .55);
+}
+
+/* r63b - the Menu button's boundary was var(--line-2) #cfcbdc on white:
+   1.60:1, against the 3:1 that 1.4.11 asks of a control's boundary. On a
+   phone that outline is the only thing saying "this is a button".
+
+   #8f8aa6 measures 3.30:1 and is already this stylesheet's border colour
+   for text inputs (.vpanel__form input), so again nothing new is invented.
+   The accessibility toggle keeps a teal border but moves to --teal-ink:
+   --teal #3fa7a8 measured 2.87:1, which is also short of 3:1. */
+.hdr .menu-btn, .hdr .icon-btn { border-color: #8f8aa6; }
+.hdr .icon-btn--a11y { border-color: var(--teal-ink); }
+.hdr .menu-btn:hover, .hdr .icon-btn:hover { border-color: var(--ink); }
+
+/* r63c - the hero's one explanatory sentence is back on phones.
+   r32 set `display: none` on it, which left the phone hero as a headline, a
+   date, an address and a button - and nothing at all saying what the expo
+   is. Most of this site's traffic arrives on a phone, so the one audience
+   that needed the sentence was the only one not getting it.
+
+   It is shortened rather than hidden: 1rem with the width cap lifted wraps
+   the positioning line to two lines here instead of three, which keeps
+   "Register now" above the fold on a 915px-tall viewport (measured: the
+   button's top moves from 758px to 814px). */
+@media (max-width: 860px) {
+  html body.is-home .phhero .lead {
+    display: block !important;
+    font-size: 1rem;
+    line-height: 1.45;
+    max-width: none;
+    margin: 0 0 6px;
+  }
+}
+
+/* r63d - the venue row is a link and now looks like one.
+   It carries target="_blank" to Google Maps, but its only label was clipped
+   on phones and .hfacts a is forced to text-decoration: none, so it rendered
+   as plain text identical to the static Dates row above it - 1.3.1, 2.4.4
+   and 3.2.5 all in one row, and 1.4.1 too, since the purple icon tile was
+   the sole thing distinguishing it.
+
+   The visible label comes back at every width, an external-link glyph gives
+   sighted users a non-colour cue in the text itself, and the new-tab warning
+   is in the label for screen readers. Underlining the venue NAME was the
+   other option and was rejected: it wraps to three lines in the hero and
+   turns the block into a slab. The underline is kept for hover and focus. */
+/* .hfacts .lucide is the 48px coloured tile that opens each row, so the
+   inline glyph has to outrank it or it renders as a second tile floating in
+   the middle of the address - which is exactly what the first attempt did.
+   Specificity, not !important, because nothing here is contested. */
+.phhero .hfacts a b .hfacts__ext {
+  display: inline-block; width: .8em; height: .8em; padding: 0;
+  border-radius: 0; background: none; color: inherit;
+  margin-left: .4em; vertical-align: -0.02em; flex: none; opacity: .8;
+}
+.phhero .hfacts a:hover b,
+.phhero .hfacts a:focus-visible b { text-decoration: underline !important; text-underline-offset: 4px; }
+
+/* r63e - the "AI-generated illustrative image" chip sits over the brightest
+   part of the photograph (the hall windows). At rgba(22,19,42,.6) its white
+   text composites to roughly 5.4:1 over that area in the worst case; at .82
+   it measures 10.4:1 against a white backdrop and holds everywhere else.
+   An AI disclosure that is only legible over the dark half of the picture
+   is not a disclosure. */
+html body .phhero__credit { background: rgba(22, 19, 42, .82); }
+
+/* r63f - paying for r63c's two lines out of the slack around them.
+   Restoring the lead pushed "Register now" to 922px on a 915px-tall
+   viewport - seven pixels below the fold, which is the one place the
+   primary call to action must not be. Measured gaps in the phone hero
+   before this rule: 22px above the facts list, 14px between its two rows,
+   26px above the button row. They are generous for a block that is already
+   three tight groups, so the sentence is paid for there rather than by
+   hiding it again. Measured after: the button's bottom edge lands at
+   902px, inside the fold with room to spare. */
+@media (max-width: 860px) {
+  html body.is-home .phhero .hfacts--plain { margin-top: 16px; gap: 10px 40px; }
+  html body.is-home .phhero .hero__actions { margin-top: 16px; }
+}
+
+/* =====================================================================
+   r67 - BUTTONS ARE TOO BIG ON A PHONE (10 Nov 2026)
+   ---------------------------------------------------------------------
+   Measured on the home page at 390px before this block: every button in
+   <main> was 56px tall with 28px of side padding and 18px text, and the
+   one at the foot of "Find your registration" was 64px/36px. "About Us"
+   in the About the expo section came out 166x56 - a pill with more
+   padding than word. Desktop is unchanged; this is phones only.
+
+       .btn      56 -> 48px, padding 28 -> 20px, text 18 -> 16px
+       .btn--xl  64 -> 52px, padding 36 -> 24px, text 18 -> 17px
+       .btn--sm  48 -> 44px, padding 20 -> 16px
+
+   Floors kept on purpose: nothing drops below 44px in height, which is
+   the comfortable touch target this audience needs (WCAG 2.5.8 asks only
+   24px, 44px is the usability figure), and no label goes under 16px,
+   which is the text floor the rest of the site holds to.
+
+   The header's mobile CTA buttons are left alone - they carry their own
+   sizes with !important a few blocks above, and they are the one place a
+   big tap target genuinely helps. The bottom action bar (.mbar) also
+   keeps its own padding rules. */
+@media (max-width: 620px) {
+  html body main .btn,
+  html body .ctaband .btn,
+  html body .ftr3 .btn { min-height: 48px; padding: 0 20px; font-size: 1rem; gap: 10px; }
+  html body main .btn .lucide,
+  html body .ftr3 .btn .lucide { width: 20px; height: 20px; }
+  html body main .btn.btn--xl { min-height: 52px; padding: 0 24px; font-size: 1.0625rem; }
+  html body main .btn.btn--sm { min-height: 44px; padding: 0 16px; font-size: 1rem; }
+}
+
+/* =====================================================================
+   r68 - HOME HERO IS CENTRED ON A PHONE (10 Nov 2026)
+   ---------------------------------------------------------------------
+   Everything inside .phhero__inner - the edition chip, the kicker, the
+   headline, the lead, the dates and venue facts, the button and the
+   Listen control - is centred below 861px and left as it was above it.
+
+   Each piece needs its own nudge, because the row inside .hfacts and
+   .hero__actions is flex: text-align alone centres the words in a box
+   that is still pinned left. `.phhero__inner > *` carries
+   max-width: 660px from the desktop rule, so the blocks also need auto
+   margins or they would sit left inside the centred text.
+
+   The icon and its label inside each fact stay side by side and left to
+   right - only the pair as a whole is centred. */
+@media (max-width: 860px) {
+  html body.is-home .phhero__inner { text-align: center; }
+  html body.is-home .phhero__inner > * { margin-left: auto; margin-right: auto; }
+  /* The two facts are centred AS A BLOCK, not line by line. Centring each row separately put the
+     Dates icon at x=75 and the Venue icon at x=18, because one label is three words and the other
+     wraps to three lines — the icons no longer shared an edge and the pair read as misaligned.
+     The rows therefore run the full width of the block and start at the same left edge, which puts
+     both icons on one vertical line under the centred headline. */
+  html body.is-home .phhero .hfacts { justify-content: center; }
+  /* !important is needed, not laziness: `.hfacts--plain li { width: auto !important }` (line ~1596)
+     exists so the hero's plain variant sizes to its content on a desktop, and it outranks any
+     selector here. This narrows that override to the home hero on phones only. */
+  html body.is-home .phhero .hfacts li { width: 100% !important; }
+  html body.is-home .phhero .hfacts li,
+  html body.is-home .phhero .hfacts li a { justify-content: flex-start; text-align: left; }
+  html body.is-home .phhero .hero__actions { justify-content: center; }
+  html body.is-home .phhero .listen-ctl { justify-content: center; }
+}
+
+/* =====================================================================
+   r69 - RIBBON: NO HERO OVERLAP, AND SMALLER AGAIN (10 Nov 2026, phones)
+   ---------------------------------------------------------------------
+   The facts ribbon is pulled up 42px so it straddles the bottom of the
+   hero, and the hero carries 70px of bottom padding to keep its own text
+   clear of it. On a desktop that reads as one designed join. On a phone
+   the card is nearly full width and the hero is short, so the same
+   overlap just looks like two blocks colliding - measured on
+   /expo/seminars/ at 390px: hero bottom 600px, ribbon top 558px.
+
+   Below 621px the pull-up is dropped (margin-top: 0), the hero gets its
+   normal padding back instead of the 42px reservation, and the cells are
+   tightened once more. Net effect at 390px: 42px of overlap gone, about
+   42px of hero padding recovered, and the row itself down again.
+
+   Text still untouched: 16px label, 18px value, per the site's floor.
+   Applies to all 16 pages that carry a ribbon - every /expo/ page and
+   /venue/. */
+@media (max-width: 620px) {
+  html body .ribbon { margin-top: 0; }
+  html body .phero--pic:has(+ .ribbon) { padding-bottom: clamp(28px, 3vw, 44px) !important; }
+  html body .ribbon__row > * { padding: 10px 14px; gap: 10px; }
+  html body .ribbon__row .lucide { width: 32px; height: 32px; padding: 7px; border-radius: 10px; }
+  html body .ribbon__row small { letter-spacing: .08em; }
+}
+
+/* =====================================================================
+   r70 - TEXT SIZE MUST NOT BREAK THE NAVIGATION (10 Nov 2026)
+   ---------------------------------------------------------------------
+   The site's own A++ / A+++ controls made the desktop navigation overflow
+   the viewport, because .nav > ul is a single flex row above 1140px and
+   the labels simply grew past the edge. Measured on the home page before
+   this block:
+
+       width   A++     A+++
+       1920    +65px   +223px
+       1366    ok      +70px
+       1280    +29px   +154px
+       1200    +23px   +140px
+       1141    ok      +52px
+
+   Browser zoom to 200% was always fine; this was specific to the on-page
+   control - the one feature built for visitors with low vision.
+
+   Two defences, both scoped to the enlarged settings so the default
+   layout is untouched:
+
+   1. The row is allowed to wrap. A second line of navigation is a far
+      better outcome than a horizontal scrollbar, and it costs nothing at
+      the default size because the rule only applies when text is
+      enlarged.
+   2. Padding and gaps tighten slightly at A+++ so wrapping is needed
+      less often in the first place. The FONT SIZE is never reduced -
+      shrinking text to fit would defeat the entire purpose of the
+      control.
+
+   The hamburger breakpoint is deliberately left alone: taking the
+   navigation away from someone who has just enlarged the text would be
+   the wrong trade. They keep every link, on two lines if necessary. */
+@media (min-width: 1141px) {
+  html[data-a11y-text="2"] .nav > ul,
+  html[data-a11y-text="3"] .nav > ul { flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; }
+  html[data-a11y-text="2"] .hdr__main,
+  html[data-a11y-text="3"] .hdr__main { flex-wrap: wrap; }
+  html[data-a11y-text="3"] .nav a,
+  html[data-a11y-text="3"] .nav__toggle { padding: 0 7px; }
+  html[data-a11y-text="3"] .nav a::after,
+  html[data-a11y-text="3"] .nav__toggle::after { left: 7px; right: 7px; }
+}
+
+/* =====================================================================
+   r71 - FOOTER LINK TOUCH TARGETS (WCAG 2.2 AA, 2.5.8)
+   ---------------------------------------------------------------------
+   The 14 footer navigation links rendered 22px tall on every page -
+   below the 24x24 CSS px minimum. They are standalone links in a list,
+   so the specification's exception for links inside a sentence does not
+   apply. Worst page carried 36 sub-24px targets.
+   They are given 44px, the comfortable figure rather than the bare
+   minimum, since this site's audience includes people with limited fine
+   motor control. The list gap shrinks to keep the column the same
+   height. Note axe cannot see this: target-size is not in its default
+   rule set, so verify by measuring. */
+.ftr3__col ul { gap: 2px; }
+.ftr3__col ul a { display: inline-flex; align-items: center; min-height: 44px; }
+.ftr3__cinfo a { min-height: 44px; }
+
+/* =====================================================================
+   r72 - CARD TITLE LINKS: TOUCH TARGET (WCAG 2.2 AA, 2.5.8)
+   ---------------------------------------------------------------------
+   Companion to r71. The footer was the bulk of the sub-24px targets, but
+   the programme card titles were the other half: .pcard h3 > a rendered
+   22px tall - 6 on the home page, 9 on /expo/. They are card headings,
+   not links inside a sentence, so the specification's inline exception
+   does not apply to them either.
+
+   inline-flex with a 24px minimum is enough here rather than the 44px
+   used in the footer: the whole card is already a generous target and
+   the title sits inside it, so the link only has to clear the standard.
+
+   NOT changed: the inline contact links on /contact/ (phone, email,
+   WhatsApp, map). Those sit inside sentences and list text, where 2.5.8
+   explicitly exempts them, and padding them out would break the line
+   spacing of the surrounding copy. */
+.pcard__body h3 a { display: inline-flex; align-items: center; min-height: 24px; }
+
+/* =====================================================================
+   r73 - LEGAL PAGE CONTENTS LIST: TOUCH TARGET (WCAG 2.2 AA, 2.5.8)
+   ---------------------------------------------------------------------
+   Last of the non-exempt sub-24px targets. The jump links in the legal
+   pages' table of contents (.pol__toc) rendered 22px tall - 19 of them
+   on /terms/, 9 on /privacy/. They are a navigation list, not links
+   inside a sentence, so 2.5.8 applies.
+   What remains below 24px after this is only links sitting inside
+   running text - a URL quoted in a policy paragraph, a phone number in a
+   sentence - which 2.5.8 exempts explicitly and which cannot be padded
+   without breaking the line spacing of the copy around them. */
+.pol__toc ol a { display: inline-flex; align-items: center; min-height: 24px; }
+
+/* =====================================================================
+   r74 - .links LISTS: TOUCH TARGET (WCAG 2.2 AA, 2.5.8)
+   ---------------------------------------------------------------------
+   The "Related experiences" lists on the programme pages (ul.links) were
+   the last non-exempt group below 24px - 10 of them on
+   /programs/visitor/. A list of links is navigation, not running text.
+   After this, every remaining sub-24px link on the site sits INSIDE a
+   sentence, which 2.5.8 exempts. */
+.prose ul.links a, ul.links a { display: inline-flex; align-items: center; min-height: 24px; }
+
+/* =====================================================================
+   r75 - CONTACT LIST: TOUCH TARGET (WCAG 2.2 AA, 2.5.8)
+   ---------------------------------------------------------------------
+   Last group. The phone, WhatsApp, both email addresses and the map link
+   in .contact__ways sat at 22px. Each is the sole content of its list
+   row under a bold label, so it is a target in its own right rather than
+   a link inside a sentence - 2.5.8 applies.
+   After this every link on the site either meets 24px or is genuinely
+   inline in running text, where the exception holds. */
+.contact__ways a { display: inline-flex; align-items: center; min-height: 24px; }
+
+/* =====================================================================
+   r76 - FAQ ANSWER LINKS: TOUCH TARGET (WCAG 2.2 AA, 2.5.8)
+   ---------------------------------------------------------------------
+   The final group. Each FAQ answer can close with a standalone link
+   ("Refund policy →", "Accessibility at the venue →"). They are the only
+   content of their paragraph - a call to action, not a word inside a
+   sentence - so 2.5.8 applies and they get the 24px minimum. */
+.faq__a p > a:only-child { display: inline-flex; align-items: center; min-height: 24px; }
+
+/* =====================================================================
+   r77 - "READ MORE" TAKES ITS OWN LINE ON PHONES (10 Nov 2026)
+   ---------------------------------------------------------------------
+   Reported on the home page, "About the expo": the "About Us" button sat
+   on the SAME line as the "Read more" button, 4px apart (Read more ended
+   at x=100, About Us began at x=104 at 390px), which reads as the two
+   running into each other.
+
+   Cause: site.js inserts .more-btn as an inline-flex element directly
+   before the section's button, so the button flows up alongside it.
+
+   Fix: make .more-btn block-level so whatever follows starts on a new
+   line. width:fit-content keeps the tap target the width of the words -
+   a full-width button would fire on a tap far to the right of the text,
+   which is worse than the problem being fixed.
+
+   This is deliberately not scoped to the home page: .more-btn is only
+   ever created on phones, and anywhere a clamped paragraph is followed
+   by a button the same collision applies. */
+@media (max-width: 860px) {
+  html body .more-btn { display: flex; width: fit-content; }
+}
+
+/* =====================================================================
+   r78 - REGISTER BUTTON PER PASS TYPE (10 Nov 2026)
+   ---------------------------------------------------------------------
+   The seminar pass chooser was removed at the organiser's request: it
+   asked for pass type, category and duration, and the booking page then
+   asked for all three again. Each pass type now carries one Register
+   button instead, sitting under its "what this includes" list.
+   Margin-top only - the button is the last thing in the card and the
+   card already has its own padding. */
+.fees__grpgo { margin: 18px 0 0; }
+.fees__grpgo .btn { max-width: 100%; }
+
+/* =====================================================================
+   r79 - BIGGER "REGISTER" ON THE FEE ROWS, DESKTOP ONLY (10 Nov 2026)
+   ---------------------------------------------------------------------
+   Organiser's request for the Matrimonial Meet and Cultural Fest pages.
+   The per-option Register buttons were 109x44 at 16px while the seminar
+   pass buttons beside them on the same site were 285x56 at 18px, so the
+   actual call to action on those two pages read as the smallest thing
+   on the page.
+
+   Desktop only, at the same 860px breakpoint the rest of the file uses:
+   on a phone these buttons sit inside a narrow stacked row where 44px is
+   already a comfortable target and extra padding would start wrapping
+   the label. Measured after the change at 1366 and 1920.
+
+   Not scoped to the two pages by name: .fees__book only ever renders on
+   a fee row that has a booking link, so any page that gains one gets the
+   same treatment rather than quietly keeping the small button. */
+@media (min-width: 861px) {
+  .fees__book {
+    min-height: 56px;
+    padding: 0 28px;
+    font-size: 1.125rem;
+    gap: 9px;
+  }
+}
