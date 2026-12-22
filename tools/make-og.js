@@ -11,7 +11,7 @@ const html = `<!doctype html><html><head><link href="https://fonts.googleapis.co
 .d{position:absolute;right:205px;top:40px;width:130px;height:130px;border-radius:50%;background:#64559c}.r{position:absolute;right:0;top:0;width:140px;height:140px;background:#e5352b;border-radius:0 0 0 100%}
 svg{position:absolute;right:40px;top:250px}</style></head><body>
 <img class="l" src="${img('logo.png')}"><div class="h">Every ability has a <em>place</em> here.</div>
-<div class="m">20–22 Dec 2026 · <span>KTPO, Bengaluru</span></div><div class="r"></div><div class="d"></div>
+<div class="m">12–14 Apr 2027 · <span>KTPO, Bengaluru</span></div><div class="r"></div><div class="d"></div>
 <div class="p" style="background-image:url(${img('elderly-services-6.jpg')})"></div>
 <svg width="460" height="330" viewBox="0 0 100 72"><path d="M5 10 C 5 60, 72 84, 95 3" fill="none" stroke="#3fa7a8" stroke-width="6" stroke-linecap="round"/></svg></body></html>`;
 (async () => {

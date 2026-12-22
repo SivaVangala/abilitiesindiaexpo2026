@@ -4,8 +4,8 @@
  */
 module.exports = [
   { group: 'The event', items: [
-    { q: 'When and where is Abilities India Expo 2026?',
-      a: 'The 2nd Edition takes place on 20, 21 and 22 December 2026 at the KTPO International Exhibition and Convention Centre, Bengaluru, Karnataka.' },
+    { q: 'When and where is Abilities India Expo 2027?',
+      a: 'The 2nd Edition takes place on 12, 13 and 14 April 2027 at the KTPO International Exhibition and Convention Centre, Bengaluru, Karnataka.' },
     { q: 'What are the opening hours?', verify: true,
       a: 'Daily timings are shared on your registration confirmation. The 1st Edition was open from 11 AM to 8 PM.' },
     { q: 'Who is the expo for?',

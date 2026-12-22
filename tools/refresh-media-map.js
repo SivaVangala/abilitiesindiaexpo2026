@@ -14,6 +14,22 @@
  * prints a warning naming it.
  *
  * The local AWS default profile is the Poultry India account; never drop --profile.
+ *
+ * UPLOADING: PASS --acl public-read, OR THE PICTURE 404s FOR VISITORS.
+ *   aws s3 cp assets/img/NAME s3://abilities-india-expo/FOLDER/NAME --profile t99 \
+ *     --acl public-read --content-type image/jpeg --cache-control "public, max-age=2592000"
+ *
+ * The bucket has NO bucket policy (checked 12 Nov 2026): every picture is public
+ * only because it carries an individual public-read ACL. An upload without that
+ * flag fails in the worst possible way - silently. The object is there, this
+ * script maps it, the build writes a perfectly correct URL, `aws s3 ls` lists it
+ * and the page looks right in every check made while signed in to AWS; it is only
+ * the logged-out visitor who gets 403 and a blank space. Verify with a plain,
+ * unauthenticated request after uploading:
+ *   curl -s -o /dev/null -w "%{http_code}\n" https://abilities-india-expo.s3.ap-south-1.amazonaws.com/FOLDER/NAME
+ * 200 is correct; 403 means the ACL is missing. Fix without re-uploading:
+ *   aws s3api put-object-acl --bucket abilities-india-expo --key FOLDER/NAME \
+ *     --acl public-read --profile t99
  */
 const fs = require('fs');
 const path = require('path');

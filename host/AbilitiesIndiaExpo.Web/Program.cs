@@ -18,6 +18,14 @@ var files = new PhysicalFileProvider(root);
 var t99 = app.Configuration["Site:Tickets99FrameOrigin"];
 // VERSION B demo: Google website translator (loaded only after a visitor picks a language) needs its hosts allowed.
 const string gt = "https://translate.google.com https://translate.googleapis.com https://translate-pa.googleapis.com https://www.gstatic.com https://www.google.com";
+// Google Translate pulls an Indic webfont for Malayalam, Tamil, Kannada, Hindi and Telugu
+// (fonts.googleapis.com serves the stylesheet, fonts.gstatic.com the font file) and its own
+// 24px product logo from fonts.gstatic.com. Without these the translated text falls back to
+// whatever Indic font the device happens to have - which on a Windows machine is often none,
+// so the page reads as a row of empty boxes. Only Translate uses them: the site's own Andika
+// is self-hosted.
+const string gfonts_css = "https://fonts.googleapis.com";
+const string gfonts_file = "https://fonts.gstatic.com";
 // Photographs and the video are served from their own origin (the shared S3
 // bucket); content/site.js `mediaBase` decides the URLs the build writes. The
 // CSP has to name that origin or the browser refuses every picture on the site
@@ -29,9 +37,30 @@ var mediaOrigin = (app.Configuration["Site:MediaOrigin"] ?? "").Trim().TrimEnd('
 var mediaSrc = string.IsNullOrWhiteSpace(mediaOrigin) ? "" : " " + mediaOrigin;
 // media-src is spelled out rather than left to fall back to default-src: the
 // expo video moves to that origin too, and default-src 'self' would block it.
-var csp = $"default-src 'self'; img-src 'self' data:{mediaSrc} {gt}; media-src 'self'{mediaSrc}; style-src 'self' 'unsafe-inline' {gt}; font-src 'self' {gt}; " +
+//
+// THE HOME-PAGE HERO FILM IS NAMED HERE IN ITS OWN RIGHT, not left to MediaOrigin.
+// build/home-b.js hardcodes its absolute bucket URL (the organiser supplied it that way), so it
+// is cross-origin even in an `AIE_MEDIA_BASE=` build where every picture is same-origin and
+// MediaOrigin is deliberately empty. Depending on MediaOrigin would mean the film plays or does
+// not depending on a setting that has nothing to do with it. A blocked media URL is invisible
+// outside a browser: the page returns 200, the <video> never starts and the photograph behind it
+// stays up, so it looks like a video that simply did not autoplay. Measured 16 Nov 2026 - under
+// `media-src 'self'` Chrome reports "Media load rejected by URL safety check", readyState 0.
+const string heroVideoOrigin = "https://abilities-india-expo.s3.ap-south-1.amazonaws.com";
+var mediaSrcAll = mediaSrc.Contains(heroVideoOrigin) ? mediaSrc : mediaSrc + " " + heroVideoOrigin;
+// frame-src MUST include 'self'. Google's website translator does its work inside a
+// SAME-ORIGIN iframe that it writes itself (src="#"). Leaving 'self' out of frame-src blocks
+// that frame, the browser hands it the opaque origin "null", and the widget's next step throws
+//   SecurityError: Blocked a frame with origin "<this site>" from accessing a frame with origin "null"
+// The failure is silent and deeply misleading: the script loads with a 200, the <select> appears
+// and takes the language, the pressed button and <html lang> both flip - and not one word of the
+// page is ever translated. Reported from the live site and reproduced 16 Nov 2026; every language
+// failed, while switching back to English "worked" only because English is the original text.
+// 'self' here does not let anyone frame US - that is frame-ancestors 'none', still set below.
+var frameSelf = string.IsNullOrWhiteSpace(t99) ? "'self'" : "'self' " + t99;
+var csp = $"default-src 'self'; img-src 'self' data:{mediaSrc} {gt} {gfonts_file}; media-src 'self'{mediaSrcAll}; style-src 'self' 'unsafe-inline' {gt} {gfonts_css}; font-src 'self' {gt} {gfonts_file}; " +
           $"script-src 'self' 'unsafe-inline' 'unsafe-eval' {gt}; connect-src 'self' {gt}; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'; " +
-          (string.IsNullOrWhiteSpace(t99) ? $"frame-src {gt}" : $"frame-src {t99} {gt}");
+          $"frame-src {frameSelf} {gt}";
 
 if (!app.Environment.IsDevelopment()) { app.UseHsts(); app.UseHttpsRedirection(); }
 app.UseResponseCompression();

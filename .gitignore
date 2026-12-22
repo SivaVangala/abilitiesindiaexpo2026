@@ -8,3 +8,15 @@ host/**/bin/
 host/**/obj/
 .vs/
 *.user
+
+# Working source media: the uncompressed hero film the two web cuts are made from.
+# 81 MB, never served - the cuts live in the media bucket, not in the repo.
+media-source/
+
+# PRODUCTION infrastructure, deliberately NOT published: this repo is public, and
+# these two name the production bucket, the CloudFront distribution, the Origin
+# Access Control, the certificate and the AWS account. They are not credentials,
+# but they map the setup, so they stay on the deploy machine. (The preview
+# publisher is committed; only production is held back.)
+PRODUCTION-DNS-HANDOFF.md
+tools/publish-production.sh

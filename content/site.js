@@ -76,9 +76,42 @@ const SITE = {
   format: 'Both B2B and B2C',
 
   event: {
-    startDate: '2026-12-20',
-    endDate: '2026-12-22',
-    datesLabel: '20 – 22 December 2026',
+    /* NEW DATES CONFIRMED BY THE ORGANISER, 22 Dec 2026: 12, 13 and 14 April 2027, at KTPO.
+
+       This replaces the December 2026 dates and the postponement that followed them. Every trace
+       of the postponement has been taken off the site - the announcement band on the home page,
+       the notice on the Explore and Venue pages, the poster dialog, the "Postponed to February"
+       stand-in date strings (datesValue / datesStatus / datesNote / datesNoteShort), the
+       EventPostponed status in the structured data and the postponement clause in the refund
+       policy. datesLabel is once again the ONE place a date is written as words.
+
+       startDate and endDate drive the home page countdown and the schema.org Event, and both are
+       back to normal: the countdown counts down to 12 April 2027 and the Event declares
+       EventScheduled with real dates, so the event rich result can return.
+
+       The edition now reads 2027 across the site to match - it read 2026 while this was a
+       December 2026 event. THE ORGANISER'S OWN ARTWORK STILL SAYS 2026, and the Short Film Fest
+       poster has "20, 21, 22 DECEMBER 2026" printed into it, so that poster stays off its page
+       until re-dated artwork arrives (content/experiences.js, datesOnArtwork). */
+    startDate: '2027-04-12',
+    endDate: '2027-04-14',
+    datesLabel: '12 – 14 April 2027',
+
+    /* REGISTRATION IS STILL PAUSED (organiser, 11 Dec 2026; the new dates do not change it).
+       Every button that would have started a registration - the header Register button, the
+       ticket cards, the Register panel on each category page, the fee rows, the pass chooser,
+       the hero and CTA-band buttons, and the links that open the registration partner - is
+       replaced by regNote. Nothing is deleted: set registrationPaused to false and every one of
+       them comes back exactly where it was. The CATEGORY PAGES THEMSELVES STAY, so a visitor can
+       still read what each category is, what it costs and what the form will ask - only the way
+       in is closed.
+
+       THE WORDING NO LONGER SAYS "POSTPONED". The expo has its dates; the only thing a reader
+       needs from this sentence now is that the forms are not open yet. */
+    registrationPaused: true,
+    regStatus: 'Registration opens soon',
+    regNote: 'Online registration opens soon.',
+
     timings: null,                     // NOT published on the live site
     timingsVerify: true,
     venue: {
@@ -99,12 +132,28 @@ const SITE = {
 
   firstEdition: { venue: 'Rajiv Gandhi Indoor Stadium, Kochi, Kerala', dates: '31 January – 2 February 2025', time: '11 AM – 8 PM' },
 
-  // Forward-looking figures from the live home page. Visitors page says 50,000+ — conflict flagged.
+  /* Forward-looking figures. They appear in exactly one place, the numbers band on the home
+     page (build/home-b.js), and the icon beside each one is positional - statIcons there is a
+     four-item array indexed by position, so REORDERING THIS LIST SILENTLY SWAPS THE ICONS.
+
+     REVISED BY THE ORGANISER, 4 Dec 2026, downwards on two of the four:
+       Exhibitors  1,000+ -> 300+
+       Speakers       50+ -> 30+
+       Sessions 30+ -> Sections 10+   (a different thing counted, not a smaller count; the icon
+                                       moved with it, 'presentation' -> 'layout-grid')
+     Expected visitors was not changed and still reads 1,00,000+.
+
+     TWO FIGURES ELSEWHERE ON THE SITE NOW DISAGREE WITH THESE, and neither was in the
+     instruction, so neither was touched:
+       /exhibitors/  "more than 1,000 exhibitors from different states of India"
+                     (build/pages-b.js) - directly contradicts 300+ here;
+       /visitors/    50,000+ expected visitors - the older conflict with 1,00,000+ above.
+     Both are on the pending list for the organiser (section 10). */
   stats: [
     { value: '1,00,000+', label: 'Expected visitors', verify: true },
-    { value: '1,000+', label: 'Exhibitors', verify: true },
-    { value: '30+', label: 'Sessions', verify: true },
-    { value: '50+', label: 'Speakers', verify: true },
+    { value: '300+', label: 'Exhibitors', verify: true },
+    { value: '10+', label: 'Sections', verify: true },
+    { value: '30+', label: 'Speakers', verify: true },
   ],
 
   organiser: {
@@ -115,10 +164,26 @@ const SITE = {
   contact: {
     phone: '+91 8848367546',
     whatsapp: '918848367546',
-    /* The first address is the one printed in the header, the footer and the schema.org record.
-   The Gmail address stays second and is still shown in the footer, so mail already sent
-   there keeps working. Confirm info@ is monitored before removing the Gmail one. */
-    emails: ['info@abilitiesindiaexpo.com', 'abilitiesindiaexpo@gmail.com'],
+    /* ONE address for the whole site (organiser's instruction, 12 Nov 2026).
+       info@abilitiesindiaexpo.com was removed and every place that showed it - header,
+       footer, schema.org record, contact form, registration-interest links, media and
+       press enquiries, and the contact block on the legal pages - now shows the Gmail
+       address instead.
+
+       This REVERSES the earlier arrangement, in which info@ was primary and the Gmail
+       address sat beside it in the footer. Three of this project's own audit documents
+       recommended the opposite - dropping the Gmail address as a credibility risk in
+       front of sponsors and government bodies (see ABILITIES_INDIA_EXPO_REMAINING_ISSUES.md
+       M5). The organiser has decided the other way, presumably because the Gmail inbox is
+       the one actually being read. Those documents are left as the record of what was
+       advised; this is what was chosen.
+
+       Kept as an ARRAY because build/build.js maps over it for the contact page's email
+       list, so a second address can be added back by appending one here. Nothing indexes
+       past [0] any more - the four places that used to read emails[1] for press and legal
+       enquiries now read emails[0] - so adding one will not silently split the site
+       between two addresses again. */
+    emails: ['abilitiesindiaexpo@gmail.com'],
     address: {
       line: 'No. 4/461, 2nd Floor, Suite # 1995, Valamkottil Towers, Judgemukku, Kakkanad',
       city: 'Kochi', postcode: '682021', region: 'Kerala', country: 'IN',
@@ -140,8 +205,21 @@ const SITE = {
    * Per-ticket `ti` (encrypted TicketDetailId) is copied from the Tickets99 admin "ticket URL" — it cannot be computed here.
    */
   tickets99: {
-    uniqueCode: 'abilities-india-expo-2026-2nd-edition',
-    buyBase: 'https://abilities-india-expo-2026-2nd-edition.tickets99.com/buy/ticket',
+    /* THE EVENT WAS RENAMED ON TICKETS99 (organiser, 12 Nov 2026).
+       abilities-india-expo-2026-2nd-edition -> abilitiesindiaexpo, in both the
+       slug and the booking subdomain. The old host had not merely changed name,
+       it had stopped working: checked on 12 Nov 2026,
+         https://abilities-india-expo-2026-2nd-edition.tickets99.com/buy/ticket?ti=...
+       answered 200 but 302'd to https://www.tickets99.com/ - the Tickets99 front
+       page - so every registration button on this site was dropping the buyer on
+       a generic homepage with their ticket lost. The new host serves the same
+       ?ti= and ?ci= tokens directly, with no redirect.
+
+       The TOKENS THEMSELVES DID NOT CHANGE. Only the host and the slug moved, so
+       every ?ti=/?ci= value already in content/fees.js and
+       content/tickets99-links.js stays exactly as the organiser supplied it. */
+    uniqueCode: 'abilitiesindiaexpo',
+    buyBase: 'https://register.abilitiesindiaexpo.com/buy/ticket',
     mode: 'link',
     embedOrigin: null,
   },

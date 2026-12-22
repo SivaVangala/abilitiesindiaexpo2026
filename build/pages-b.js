@@ -33,17 +33,39 @@ module.exports = function pagesB(L, pages) {
   </article>`;
   const exhibitors = {
     path: '/exhibitors/', title: `Exhibitors — Zones, Categories & Stall Booking`,
-    description: `Exhibit at ${SITE.name} 2026 in Bengaluru: ${totalCats} categories across 7 zones, stall booking and business meets.${SITE.msmeGrantActive ? ' MSME stall grant.' : ''}`,
+    description: `Exhibit at ${SITE.name} 2027 in Bengaluru: ${totalCats} categories across 7 zones, stall booking and business meets.${SITE.msmeGrantActive ? ' MSME stall grant.' : ''}`,
     trail: [HOME, ['Exhibitors']],
     body: `${L.pageHero({ kicker: 'Showcase success', title: 'Exhibitors', trail: [HOME, ['Exhibitors']],
       lead: 'Show your products to the people they are built for.',
-      extra: `<div class="hero__actions"><a class="btn btn--red" href="/programs/exhibitor/">Book a stall ${icon('arrow-right')}</a></div>` })}
+      extra: `<div class="hero__actions">${L.bookBtn(L.ticketBySlug('exhibitor'), 'Book a stall')}</div>` })}
 <section class="sec" aria-labelledby="why-ex">
   <div class="wrap">
-    <div class="sec-head"><div><p class="kicker">Showcase success</p><h2 id="why-ex">Why exhibit with us</h2></div></div>
-    <div class="exwhy">
+    ${/* THE ONE PICTURE ON THIS PAGE, sent by the organiser 19 Nov 2026, and it belongs HERE.
+
+          It was first put at the head of the seven zones, which was wrong: every zone row already
+          carries its own photograph, full width and alternating left to right, so a centred square
+          landed on top of a run of seven pictures and read as a competing one in the wrong shape.
+          This section had no picture at all - 1124px of unbroken text, two paragraphs then ten
+          benefit tiles then three cards - and .exwhy is capped at 920px, so the right of the row
+          was empty. The collage fills it, next to the sentence it illustrates.
+
+          It is a collage, so it is shown whole rather than cropped to a tile: cropping would throw
+          away two of its eight panels. It is NOT the page's social-card picture - that stays
+          ai-exhibitors.jpg in build/lib.js, 1400x783, which fits the 1.91:1 a card wants, where
+          this one is square and would be cut to a strip.
+
+          The alt text lists what is in the picture rather than saying "a collage of products",
+          because the list IS the information: it is the same answer the picture gives a sighted
+          reader, on a page that then names ${totalCats} categories in plain text. */''}
+    <div class="exlede">
+      <div>
+        <div class="sec-head"><div><p class="kicker">Showcase success</p><h2 id="why-ex">Why exhibit with us</h2></div></div>
+        <div class="exwhy">
       <p>${nt(SITE.name)} puts your latest products and services in front of the people who use them and the buyers who stock them. Exhibitors come here to close deals, to talk with industry peers, and to meet persons with disabilities, their families and the professionals who advise them.</p>
       <p><b>The best exhibit opportunities:</b> Show your technologies and services to a wide audience of buyers, distributors and potential business partners. Key sectors come together here, so visitors can find the products and solutions that help persons with disabilities make the most of their lives.</p>
+        </div>
+      </div>
+      <figure class="exlede__pic">${img('exhibitor-products.jpg', "A collage of the kinds of product on show: manual and powered wheelchairs, a mobility scooter, elbow crutches and a walking frame, hearing aids, a communication tablet with picture keys, a shower commode chair, adapted cutlery and grips, a desktop magnifier with a large-key keyboard, and a wheelchair-accessible van with its ramp down")}</figure>
     </div>
     <ul class="klist exben">${['Exhibiting products/services by more than 1,000 exhibitors from different states of India', 'Gain consumer confidence in your products/services', 'Increase awareness of your brand', 'Generate revenue', 'Strengthen the bond with your existing customers', 'Network face-to-face with industry peers', 'Showcase new developments and products', 'Increase sales rate through face-to-face demonstrations', 'Speak directly to your audience', 'Stay competitive in your market'].map((x, i) => `<li class="${['t-red', 't-purple', 't-teal', 't-amber'][i % 4]}">${icon('check')}${x}</li>`).join('')}</ul>
     <div class="trio">
@@ -91,11 +113,11 @@ ${SITE.msmeGrantActive ? `<section class="sec sec--peach" id="msme" aria-labelle
   ];
   const visitors = {
     path: '/visitors/', title: `Visitors — Who Visits & How to Plan Your Visit`,
-    description: 'Who visits Abilities India Expo 2026 and how to plan your visit: register, tell us your needs, explore the zones and enjoy the evening Cultural Fest.',
+    description: 'Who visits Abilities India Expo 2027 and how to plan your visit: register, tell us your needs, explore the zones and enjoy the evening Cultural Fest.',
     trail: [HOME, ['Visitors']],
     body: `${L.pageHero({ kicker: 'Our visitors', title: 'Visitors', trail: [HOME, ['Visitors']],
       lead: 'More than 50,000 people from different states of India will visit this expo.',
-      extra: `<div class="hero__actions"><a class="btn btn--red" href="/programs/visitor/">Register to visit ${icon('arrow-right')}</a></div>` })}
+      extra: `<div class="hero__actions">${L.bookBtn(L.ticketBySlug('visitor'), 'Register to visit')}</div>` })}
 <section class="sec" aria-labelledby="meet-h">
   <div class="wrap">
     <div class="sec-head"><div><p class="kicker">Who you’ll meet</p><h2 id="meet-h">Six communities, one expo</h2></div></div>
@@ -137,16 +159,36 @@ ${SITE.msmeGrantActive ? `<section class="sec sec--peach" id="msme" aria-labelle
     ['2018', 't-purple', 'Presentation & workshops', 'Simon George gave a PowerPoint presentation on accessible tourism for the Government of Kerala on 27 June 2018 at Thiruvananthapuram. Through his consistent efforts Government of Kerala is introducing ‘Accessible Tourism’ as a special service to promote tourism of persons with disabilities in the State. He conducted workshops for government officials and university students on accessible tourism.', 'workshop.png'],
     ['2022', 't-teal', 'Access Abilities Expo in Dubai', 'Attended Dubai Accessible Travel and Tourism International Summit in November 2022 as a delegate from India.', 'dubai-4.jpg'],
     ['2025', 't-red', '1st Edition', 'Abilities India Expo 1st Edition, Rajiv Gandhi Indoor Stadium, Kochi, Kerala · 31 January – 2 February 2025.', 'gallery-6.jpg'],
-    ['2026', 't-amber', '2nd Edition', `${ev.venue.name}, Bengaluru · ${ev.datesLabel}. Both B2B and B2C.`, null],
+    ['2027', 't-amber', '2nd Edition', `${ev.venue.name}, Bengaluru · ${ev.datesLabel}. Both B2B and B2C.`, null],
   ];
   const about = {
     path: '/about/', title: `About Us — Simon George & Our Story | ${SITE.name}`,
-    description: 'The story behind Abilities India Expo: founder Simon George, work for persons with disabilities since 1990, national awards and the Flywings Megashow.',
+    description: 'The story behind Abilities India Expo: founder Simon George, his work for persons with disabilities since 1990, and national awards.',
     trail: [HOME, ['About Us']],
     body: `${L.pageHero({ kicker: 'Our story', title: 'About Us', trail: [HOME, ['About Us']], lead: 'Experience in empowering persons with disabilities.' })}
 <section class="sec" aria-labelledby="bio-h">
   <div class="wrap bio">
-    <figure class="bio__img">${img('simon-george.png', 'Simon George in his wheelchair')}<figcaption><b>${nt('Simon George')}</b>Managing Director &amp; Chairman, ${nt('Walshal Abilities And Assistive Technologies Pvt Ltd')}</figcaption></figure>
+    ${/* NEW PORTRAIT, 19 Nov 2026, on the organiser's instruction to replace the old one.
+          What arrived was a phone screenshot of their gallery app - status bar, app header, a
+          watermark and the Android toolbar around a cut-out of him in his powered wheelchair. The
+          photograph was measured out of it by its own bounding box (x0-714, y370-1313 of
+          717x1600), scaled to 820px wide, and the white page behind it flooded back to transparent
+          from the edges inwards, so the white label on the chair survives rather than being punched
+          out with the background.
+
+          IT IS WEBP because that is the only way to keep the transparency at a sensible weight
+          with no image tools on this machine: 49KB, against 886KB for the same cut-out as a PNG.
+          Chrome did the encoding, driven by playwright.
+
+          TRANSPARENCY MATTERS HERE: .bio__img is tinted (--purple-tint), so the cut-out sits on the
+          tint exactly as the old simon-george.png did. A white-backed photograph would print a
+          white rectangle inside a tinted panel.
+
+          THE FILENAME IS NEW ON PURPOSE. simon-george.png is listed in content/s3-media-map.json,
+          so the page loads it from the bucket - replacing the local file would have changed nothing
+          a visitor sees. This name is not in the map, so it is served from the site folder and the
+          build says so, until it is uploaded to the bucket with the rest. */''}
+    <figure class="bio__img">${img('simon-george-2026.webp', 'Simon George seated in his powered wheelchair, wearing a red shirt, his hand on the control')}<figcaption><b>${nt('Simon George')}</b>Managing Director &amp; Chairman, ${nt('Walshal Abilities And Assistive Technologies Pvt Ltd')}</figcaption></figure>
     <div class="bio__text">
       <p class="kicker">Our founder</p>
       <h2 id="bio-h">Simon George</h2>
@@ -170,17 +212,6 @@ ${SITE.msmeGrantActive ? `<section class="sec sec--peach" id="msme" aria-labelle
     <ol class="ytl">
       ${YEARS.map(([y, tone, h, p, pic]) => `<li class="${tone}"><span class="ytl__y">${y}</span><div class="ytl__card">${pic ? `<figure>${img(pic, h)}</figure>` : ''}<div><h3>${h}</h3><p>${p}</p></div></div></li>`).join('\n      ')}
     </ol>
-  </div>
-</section>
-<section class="sec" aria-labelledby="fly-h">
-  <div class="wrap fly">
-    <div>
-      <p class="kicker">Flywings Megashow</p>
-      <h2 id="fly-h">Flywings Megashow Team</h2>
-      <p>Simon George started a mega show team of artists with disabilities. There are many talented artists among persons with disabilities, but many of them do not have opportunities. Flywings Megashow is promoting them. They can perform a wide range of forms, including music, cinematic dance, comedy, drama, magic shows, wheelchair dance, classical dance and classical music. They can sing in many languages.</p>
-      <a class="btn" href="/expo/cultural-fest/">Cultural Fest ${icon('arrow-right')}</a>
-    </div>
-    <ul class="fly__grid fly__grid--9">${['flywings-1.webp', 'flywings-2.webp', 'flywings-3.webp', 'flywings-4.webp', 'flywings-5.webp', 'flywings-6.webp', 'flywings-7.webp', 'flywings-8.webp', 'flywings-9.webp'].map((f, i) => `<li>${img(f, i === 0 ? 'Flywings Megashow artists performing on stage' : '')}</li>`).join('')}</ul>
   </div>
 </section>
 <section class="sec sec--peach" aria-labelledby="dxb-h">
@@ -207,8 +238,10 @@ ${SITE.msmeGrantActive ? `<section class="sec sec--peach" id="msme" aria-labelle
 
   /* ---------------- ACCESSIBILITY — creative service page ---------------- */
   const accessibility = {
-    path: '/accessibility/', title: `Accessibility & Visitor Assistance | ${SITE.name} 2026`,
-    description: 'Free support at Abilities India Expo 2026: sign language interpreters, personal care, medical service and accessible restrooms. How to ask for help.',
+    /* Suffix without the year: with it the title ran to 62 characters and Google cut it mid-
+       word in the result. The year is in the description and in the Event schema. */
+    path: '/accessibility/', title: `Accessibility & Visitor Assistance | ${SITE.name}`,
+    description: 'Free support at Abilities India Expo 2027: sign language interpreters, personal care, medical service and accessible restrooms. How to ask for help.',
     trail: [HOME, ['Accessibility']],
     body: `${L.pageHero({ kicker: 'Plan an accessible visit', title: 'Accessibility', trail: [HOME, ['Accessibility']], lead: 'Free support for every visitor. Just ask.',
       extra: `<div class="hero__actions"><a class="btn btn--red" href="#ask">Ask for support ${icon('arrow-right')}</a></div>` })}
@@ -246,7 +279,7 @@ ${SITE.msmeGrantActive ? `<section class="sec sec--peach" id="msme" aria-labelle
       <a class="ask__c t-red" href="tel:${L.tel}">${icon('phone')}<b>Call</b><span>${SITE.contact.phone}</span></a>
       <a class="ask__c t-teal" href="https://wa.me/${SITE.contact.whatsapp}">${icon('message-circle')}<b>WhatsApp</b><span>Chat with us</span></a>
       <a class="ask__c t-purple" href="mailto:${SITE.contact.emails[0]}">${icon('mail')}<b>Email</b><span>${SITE.contact.emails[0]}</span></a>
-      <a class="ask__c t-amber" href="/programs/visitor/">${icon('ticket')}<b>Register</b><span>Tell us your needs</span></a>
+      ${L.regPaused() ? '' : `<a class="ask__c t-amber" href="${L.bookingUrl(L.ticketBySlug('visitor'))}" rel="noopener">${icon('ticket')}<b>Register</b><span>Tell us your needs<span class="sr-only"> (opens the registration site)</span></span></a>`}
     </div>
   </div>
 </section>
@@ -264,21 +297,30 @@ ${SITE.msmeGrantActive ? `<section class="sec sec--peach" id="msme" aria-labelle
   };
 
   /* ---------------- AMBASSADORS ----------------
-     Boniface Prabhu, Brand Ambassador for the 2026 edition. His section carries the honours
-     collage, the pull quote and his record. */
+     Boniface Prabhu, Brand Ambassador for the 2027 edition. His section carries the honours
+     collage, the pull quote and his record.
+
+     He is published as "Padma Shri Dr Boniface Prabhu" - the organiser asked for "Dr" before the
+     name on 18 Nov 2026. Written without a full stop, as they wrote it; note the seminar speakers
+     in content/experiences.js use "Dr." WITH one, so the two styles differ until the organiser
+     settles it (logged in docs/client-report/pending-questions.md).
+     The honorific is applied everywhere a visitor reads his name: both headings, the page
+     description, the opening line of the biography, the pull-quote attribution and the image alt
+     text (a screen-reader user hears the same name a sighted visitor sees). It is deliberately
+     OUTSIDE nt() - only the name itself is translate="no", so "Padma Shri Dr" can be localised. */
   const ambassadors = {
     path: '/ambassadors/', title: `Ambassadors | ${SITE.name}`,
-    description: 'Padma Shri Boniface Prabhu, wheelchair tennis world champion, is Brand Ambassador of Abilities India Expo 2026.',
+    description: 'Padma Shri Dr Boniface Prabhu, wheelchair tennis world champion, is Brand Ambassador of Abilities India Expo 2027.',
     trail: [HOME, ['Ambassadors']],
     body: `${L.pageHero({ kicker: 'Voices for ability', title: 'Ambassadors', trail: [HOME, ['Ambassadors']], lead: 'People who champion every ability.' })}
 <section class="sec sec--amb" aria-labelledby="amb-bp">
   <div class="wrap amb-b">
-    <figure>${img('boniface-prabhu.webp', 'Boniface Prabhu seated in his wheelchair in a garden, wearing a yellow shirt')}</figure>
+    <figure>${img('boniface-prabhu.webp', 'Dr Boniface Prabhu seated in his wheelchair in a garden, wearing a yellow shirt')}</figure>
     <div>
-      <p class="kicker kicker--amb">Brand Ambassador · ${SITE.name} 2026</p>
-      <h2 id="amb-bp">Padma Shri ${nt('Boniface Prabhu')}</h2>
+      <p class="kicker kicker--amb">Brand Ambassador · ${SITE.name} 2027</p>
+      <h2 id="amb-bp">Padma Shri Dr ${nt('Boniface Prabhu')}</h2>
       <p class="lead">Wheelchair Tennis World Champion</p>
-      <p>Boniface Prabhu is an Indian quadriplegic wheelchair tennis player, honoured with the Padma Shri by the Government of India. A medical error during a lumbar puncture left him quadriplegic at the age of four, and he was refused a place at school because of his disability. He found his way through sport instead.</p>
+      <p>Dr Boniface Prabhu is an Indian quadriplegic wheelchair tennis player, honoured with the Padma Shri by the Government of India. A medical error during a lumbar puncture left him quadriplegic at the age of four, and he was refused a place at school because of his disability. He found his way through sport instead.</p>
       <p>Borrowing a wheelchair for his first national meet, he won a bronze in the discus without knowing how to throw one. By 2006 he was the top-ranked wheelchair tennis player in the world, and he stayed inside the world top 20 for close to a decade, competing at the Australian Open, the Japan Open and the Sydney Super Series. He later founded the Wheelchair Tennis Academy so the next generation would not have to struggle as he had.</p>
       <p>He has campaigned for accessibility alongside the Accessible India campaign and the Rights of Persons with Disabilities Act, 2016, and has been a brand ambassador for Allen Solly (Aditya Birla Group), Coca-Cola India and the CII.</p>
     </div>
@@ -287,16 +329,16 @@ ${SITE.msmeGrantActive ? `<section class="sec sec--peach" id="msme" aria-labelle
     <div class="amb-honours__main">
       <blockquote class="amb-quote">
         <p>Sports gave me a lot of joy. I have always been a dreamer — sports became the catalyst for my dreams, a spark that kept my inner fire burning bright.</p>
-        <cite>Boniface Prabhu</cite>
+        <cite>Dr Boniface Prabhu</cite>
       </blockquote>
       <figure>
-        ${img('boniface-prabhu-honours.webp', 'Four photographs of Boniface Prabhu: receiving the Padma Shri from former President Pranab Mukherjee, meeting former President Dr A. P. J. Abdul Kalam, shaking hands with Prime Minister Narendra Modi, and being greeted at an awards ceremony')}
+        ${img('boniface-prabhu-honours.webp', 'Four photographs of Dr Boniface Prabhu: receiving the Padma Shri from former President Pranab Mukherjee, meeting former President Dr A. P. J. Abdul Kalam, shaking hands with Prime Minister Narendra Modi, and being greeted at an awards ceremony')}
         <figcaption>Receiving the Padma Shri from former President Pranab Mukherjee, and with former President Dr A. P. J. Abdul Kalam and Prime Minister Narendra Modi.</figcaption>
       </figure>
     </div>
     <div class="amb-honours__side">
       <figure>
-        ${img('boniface-prabhu-speaking.webp', 'Boniface Prabhu speaking into a microphone at a college event')}
+        ${img('boniface-prabhu-speaking.webp', 'Dr Boniface Prabhu speaking into a microphone at a college event')}
         <figcaption>Speaking at a college event. He has campaigned for accessibility across India for more than two decades.</figcaption>
       </figure>
       <!-- Each label is wrapped in one <span>: the li is a flex row, so loose text and any inline

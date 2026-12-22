@@ -25,8 +25,8 @@ ${help}` });
 
   /* ---------- FAQ ---------- */
   const GICON = ['calendar-days', 'ticket', 'accessibility', 'store'];
-  put({ path: '/faq/', title: `Frequently Asked Questions | ${SITE.name} 2026`,
-    description: 'Answers about dates, venue, registration, tickets, refunds, accessibility and exhibiting at Abilities India Expo 2026, KTPO Bengaluru.',
+  put({ path: '/faq/', title: `Frequently Asked Questions | ${SITE.name} 2027`,
+    description: 'Answers about dates, venue, registration, tickets, refunds, accessibility and exhibiting at Abilities India Expo 2027, KTPO Bengaluru.',
     trail: [HOME, ['FAQs']], ld: [{ '@type': 'FAQPage', mainEntity: FAQ.flatMap(g => g.items.filter(i => !i.verify)).map(i => ({ '@type': 'Question', name: i.q, acceptedAnswer: { '@type': 'Answer', text: i.a } })) }],
     body: `${L.pageHero({ kicker: 'Help', title: 'Frequently Asked Questions', lead: 'Quick answers about the expo, registration and support.', trail: [HOME, ['FAQs']] })}
 <section class="sec"><div class="wrap">
@@ -48,7 +48,7 @@ ${help}` });
       ['ticket', 'Registration and payments', `<p>Registrations and payments are handled by our registration partner, under its own privacy policy. ${flag('Name the registration partner and link its privacy policy')}</p>`],
       ['map', 'Maps and translation', '<p>Venue links open Google Maps. When you choose another language, the page text is translated by Google. Text you type into forms is never sent for translation.</p>'],
       ['mic', 'Voice and read-aloud', '<p>Read-aloud uses your device’s own voice. Voice commands use your browser’s speech service and only run when you press the microphone button.</p>'],
-      ['mail', 'Contact us', `<p>${SITE.organiser.name}, ${a.line}, ${a.city} – ${a.postcode}. Email <a href="mailto:${SITE.contact.emails[1]}">${SITE.contact.emails[1]}</a>.</p>`],
+      ['mail', 'Contact us', `<p>${SITE.organiser.name}, ${a.line}, ${a.city} – ${a.postcode}. Email <a href="mailto:${SITE.contact.emails[0]}">${SITE.contact.emails[0]}</a>.</p>`],
     ] });
 
   /* ---------- Terms ---------- */
@@ -66,7 +66,7 @@ ${help}` });
   /* ---------- Refund ---------- */
   policyPage({ path: '/refund/', title: 'Refund Policy', crumb: 'Refund policy', kicker: 'Policy', lead: 'What happens if you cannot attend, or plans change.',
     desc: `Refund policy for ${SITE.name} event tickets: no refunds, ticket transfers allowed, and what happens if the event is cancelled.`,
-    notice: `Summary of the organiser’s current refund policy. ${flag('Organiser to confirm it still applies to the 2026 registrations')}`,
+    notice: `Summary of the organiser’s current refund policy. ${flag('Organiser to confirm it still applies to the 2027 registrations')}`,
     sections: [
       ['ban', 'No refunds', '<p>All ticket sales are final and are not refunded — including when a ticket holder cannot attend.</p>'],
       ['repeat', 'Transfers are allowed', '<p>You can transfer your ticket to another person. Just tell the organiser the new attendee’s details.</p>'],

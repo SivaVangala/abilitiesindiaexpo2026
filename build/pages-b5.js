@@ -103,7 +103,13 @@ ${help}` };
   pages.forEach(p => {
     p.body = p.body
       .replace(/<div class="notice" role="note">[^]*?<b>Preview\.<\/b>[^]*?<\/div>/g, '')
-      .replace(/<p class="status status--soon">[^]*?<\/p><p>To register your interest now, call or WhatsApp/g, '<p>To register, call or WhatsApp')
       .replace(/<li>Daily timings: to be announced\s*<\/li>/g, '');
+    /* The "registration opens soon" paragraph is normally a pending-content placeholder, and this
+       pass rewrites it away. While registration is PAUSED it is the opposite — it is the answer to
+       "how do I register" — so it stays. */
+    if (!L.regPaused()) {
+      p.body = p.body.replace(/<p class="status status--soon">[^]*?<\/p><p>To register your interest now, call or WhatsApp/g,
+        '<p>To register, call or WhatsApp');
+    }
   });
 };

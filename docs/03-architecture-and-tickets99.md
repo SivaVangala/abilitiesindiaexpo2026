@@ -24,19 +24,19 @@ host/               ASP.NET Core 10 static host (compression, CSP, 301 map, 404)
 ## 2. Sitemap (47 pages)
 
 - `/` — Home
-- `/programs/` — Programs & Registration (search, filter, compare table), plus `/programs/{slug}/` × 15 ticket-category pages
+- `/programs/` — Programs & Registration (search, filter, compare table), plus `/programs/{slug}/` × 16 ticket-category pages
 - `/register/` — embedded Tickets99 checkout (embed mode only; noindex)
-- `/expo/` — Explore the Expo, plus `/expo/{slug}/` × 12: Assistive Technology, Accessible Tourism, Medical Tourism, Shopping, Cultural and Short Film Fests; Job Fair; Business Meets; Matrimonial Meet; Awards; Seminars & Workshops; Elderly Services
+- `/expo/` — Explore the Expo, plus `/expo/{slug}/` × 15: Assistive Technology, Accessible Tourism, Medical Tourism, Shopping, Cultural and Short Film Fests; Fashion Show; Job Fair; Business Meets; Matrimonial Meet; Awards; Seminars & Workshops; Elderly Services; Services
 - `/visitors/`, `/exhibitors/` (incl. `#msme`), `/sponsors/`, `/accessibility/` (incl. `#venue`)
 - `/about/`, `/ambassadors/`, `/international-expo/`, `/gallery/`, `/media/`, `/faq/`, `/contact/`
 - `/privacy/`, `/terms/`, `/refund/`, `/accessibility-statement/`, `/404.html`
 - Language trees `/{hi|kn|ml|ta|te}/…` are generated only for languages marked published
 
-## 3. One event, fifteen ticket types
+## 3. One event, sixteen ticket types
 
-There is **one** Tickets99 parent event, identified by its `UniqueCode` and stored in `content/site.js → tickets99.uniqueCode`. Every category card and page states "part of Abilities India Expo 2026" with the same dates and venue. The Programs page heading reads "One event · 15 registration categories".
+There is **one** Tickets99 parent event, identified by its `UniqueCode` and stored in `content/site.js → tickets99.uniqueCode`. Every category card and page states "part of Abilities India Expo 2026" with the same dates and venue. The Programs page heading counts them itself (`TICKETS.length`), as do the two lines in the footer — they used to be typed out as "15" and "fifteen" and went stale the day a category was added.
 
-The 15 categories in `content/tickets.js` are **development fixtures** taken from the registration paths on the live site, and each one records its source URL. The organiser must supply the real Tickets99 list.
+Fifteen of the categories in `content/tickets.js` are **development fixtures** taken from the registration paths on the live site, and each one records its source URL. The organiser must supply the real Tickets99 list. The sixteenth, `fashion-show-model`, is not a fixture in that sense: the organiser asked for it on 19 Nov 2026 and sent its booking link the same day.
 
 ### Field mapping (confirmed against Tickets99 source code)
 

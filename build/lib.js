@@ -5,8 +5,19 @@ const SITE = require('../content/site');
 const { CATEGORIES, TICKETS } = require('../content/tickets');
 const { FEES, feeFrom } = require('../content/fees');
 const EXPERIENCES = require('../content/experiences');
+const { AD_LINKS } = require('../content/tickets99-links.js');
 const LANGS = require('../i18n/languages');
 const STRINGS = { en: require('../i18n/en.json') };
+
+/* THE ADVERTISING HOLD-BACK IS GONE (owner, 17 Nov 2026). From 16 Nov the whole feature - the
+   /advertising/ page, the Sponsorship drop-down that reaches it and the footer link - was built
+   only when AIE_VENUE_ADS was set, so that one production deploy could carry the language work
+   alone. The consequence was that every ordinary build silently removed it again: Build or F5 in
+   Visual Studio runs `node builduild.js` with no variable set (see the GenerateStaticSite
+   target in the csproj), so the drop-down kept "disappearing" minutes after it was made.
+   That deploy has happened, so the flag is removed rather than left as a trap. Advertising is
+   now an ordinary part of the site and every build has it. If a future deploy needs to leave
+   something out, that is a decision for the deploy, not a hidden default in the build. */
 
 const ROOT = path.join(__dirname, '..');
 // cache-busting: new id every build so browsers always load the latest CSS/JS
@@ -113,11 +124,37 @@ function bookingUrl(tk) {
   if (!T99.buyBase || !tk.ti) return null;
   return `${T99.buyBase}?ti=${encodeURIComponent(tk.ti)}&autoselect=1`;
 }
+/* ---------- registration paused ----------
+   While SITE.event.registrationPaused is true, nothing on the site may start a registration.
+   Every way in runs through one of four places - registerAction (ticket cards and the Register
+   panel), bookBtn (hero and CTA-band buttons), the fee block's own links, and the header - so
+   the gate lives in those four and nowhere else. Each returns regSoon() instead of its button.
+
+   It is a <p>, not a disabled <a>: a link that goes nowhere is a trap for a keyboard and for a
+   screen reader alike, and a visitor who cannot see the page has no way to tell a dead button
+   from a live one. A sentence states the fact instead. The inline flag is for the places that
+   sit inside a row of buttons, where it is set small and quiet rather than as a block. */
+const regPaused = () => !!SITE.event.registrationPaused;
+function regSoon({ inline = false } = {}) {
+  return `<p class="status status--soon regsoon${inline ? ' regsoon--inline' : ''}">${icon('calendar-clock')}<span>${esc(SITE.event.regNote)}</span></p>`;
+}
+
 function registerAction(tk, { big = false } = {}) {
+  if (regPaused()) return regSoon({ inline: !big });
   const url = bookingUrl(tk);
   const cls = `btn btn--red${big ? '' : ' btn--sm'}`;
   if (tk.soldOut) return `<span class="status status--closed">${icon('circle-slash')} Sold out</span>`;
-  if (!url && feeHasBooking(tk.slug)) return `<a class="${cls}" href="/programs/${tk.slug}/#fees">Choose and register ${icon('arrow-right')}</a>`;
+  /* "Choose and register" is for the categories where the visitor really does pick something on our
+     side - the seminar passes, and the Cultural Fest's four performance options, which stay a choice
+     now they are free. "Register free" is only for a free category with ONE thing to register for:
+     the Matrimonial Meet, which lands here because the organiser wants its page opened first.
+     A free category with a choice still shows its green Free badge beside this button, so dropping
+     the word "free" from the label costs the reader nothing. */
+  if (!url && feeHasBooking(tk.slug)) {
+    const f = FEES[tk.slug];
+    const label = f && f.free && f.url ? 'Register free' : 'Choose and register';
+    return `<a class="${cls}" href="/programs/${tk.slug}/#fees">${label} ${icon('arrow-right')}</a>`;
+  }
   if (!url) return `<a class="${cls}" href="/programs/${tk.slug}/#register" aria-describedby="st-${tk.slug}">Registration opening soon ${icon('arrow-right')}</a><span class="sr-only" id="st-${tk.slug}">Online registration for ${esc(tk.name)} is not open yet. See how to register your interest.</span>`;
   if (T99.mode === 'embed') return `<a class="${cls}" href="/register/?t=${tk.slug}">Register — ${esc(tk.name)} ${icon('arrow-right')}</a>`;
   /* FEES is the authority on what is free, not the fixture's priceType: the 15 categories still
@@ -169,6 +206,13 @@ function feeBookUrl(r) {
 function feeHasBooking(slug) {
   const f = FEES[slug];
   if (!f) return false;
+  /* f.url = a category whose page carries ONE booking button, free or not. Only the Matrimonial
+     Meet does this (free from 30 Nov 2026, organiser's page-then-button request unchanged).
+     Note this is NOT inside an `if (f.free)`: a free category with SEVERAL options - the Cultural
+     Fest, free from 1 Dec 2026 - keeps its rows and falls through to the row check at the bottom
+     just as it did when it was paid. Returning early on `free` would have told every Cultural Fest
+     card "Registration opening soon" while four working Register buttons sat on the page. */
+  if (f.url) return true;
   if (f.chooser && f.chooser.links && Object.keys(f.chooser.links).length) return true;
   if (f.chooser && f.chooser.ti && Object.keys(f.chooser.ti).length) return true;
   /* g.url = the whole pass type is bookable with one button (seminar passes); r.url / r.ti = an
@@ -179,11 +223,15 @@ function feeHasBooking(slug) {
 
 function feeRow(r) {
   const stated = r.total != null;
+  /* Amounts only when the row HAS amounts. A free category's rows carry a name and a booking link
+     and no figures at all (Cultural Fest, 1 Dec 2026), so an unguarded inr(undefined) would print
+     "₹NaN" across four rows the day SHOW_FEE_AMOUNTS is flipped back on. */
+  const amounts = SHOW_FEE_AMOUNTS && r.base != null;
   return `<li>
     <span class="fees__what">${esc(r.what)}</span>
-    ${SHOW_FEE_AMOUNTS ? `<span class="fees__calc">${stated ? `<span class="fees__base">${inr(r.base)}</span><span class="fees__gst">+ 18% GST</span>` : '<span class="fees__gst">+ GST as applicable</span>'}</span>
+    ${amounts ? `<span class="fees__calc">${stated ? `<span class="fees__base">${inr(r.base)}</span><span class="fees__gst">+ 18% GST</span>` : '<span class="fees__gst">+ GST as applicable</span>'}</span>
     <b class="fees__total">${inr(stated ? r.total : r.base)}</b>` : ''}
-    ${(() => { const u = feeBookUrl(r); return u ? `<a class=\"fees__book\" href=\"${esc(u)}\" rel=\"noopener\">Register<span class=\"sr-only\"> for ${esc(r.what)} (opens the registration site)</span>${icon('external-link')}</a>` : ''; })()}
+    ${(() => { const u = regPaused() ? null : feeBookUrl(r); return u ? `<a class=\"fees__book\" href=\"${esc(u)}\" rel=\"noopener\">Register<span class=\"sr-only\"> for ${esc(r.what)} (opens the registration site)</span>${icon('external-link')}</a>` : ''; })()}
   </li>`;
 }
 
@@ -193,9 +241,31 @@ function feeBlock(slug, { headingLevel = 2, id = 'fees' } = {}) {
   if (!f) return '';
   const H = 'h' + headingLevel, Hg = 'h' + (headingLevel + 1);
   if (f.free) {
+    /* THREE SHAPES OF FREE, because "free" says nothing about how many things there are to
+       register for:
+         no link at all  - Visitor, Job Seeker, Business Meet. Their links are in
+                           content/tickets99-links.js and register straight through from the card,
+                           so this block is the free line and nothing else, as it always was.
+         f.url           - ONE button on the page. The Matrimonial Meet, which the organiser asked
+                           to keep page-then-button.
+         f.groups rows   - SEVERAL options, each with its own link: the Cultural Fest's Music, Music
+                           group, Group dance and Fashion Show, free from 1 Dec 2026. The rows are
+                           kept because they are the only place a performer learns which entry
+                           categories exist and the only way to reach the right one - four separate
+                           booking links cannot collapse into one button. With no amounts to show
+                           (see feeRow) each row is now a name and a Register button.
+       The amounts note that closes the paid block is deliberately NOT repeated here: "the fee for
+       each option is shown on the registration form" is false when there is no fee. */
+    const optionRows = (f.groups || []).some(g => (g.rows || []).some(r => r.url || r.ti));
     return `<div class="fees fees--free" id="${id}">
   <${H} class="fees__h">${esc(f.heading)}</${H}>
   <p class="fees__freeline">${icon('circle-check')}<span><b>Free</b> ${esc(f.freeNote)}</span></p>
+  ${f.intro ? `<p class="fees__intro">${esc(f.intro)}</p>` : ''}
+  ${f.url && !regPaused() ? `<p class="fees__grpgo"><a class="btn btn--red" href="${esc(f.url)}" rel="noopener">${esc(f.bookLabel || 'Register free')}<span class="sr-only"> (opens the registration site)</span>${icon('external-link')}</a></p>` : ''}
+  ${optionRows ? f.groups.map(g => `<div class="fees__grp${g.tone ? ' ' + g.tone : ''}${f.groups.length === 1 ? ' fees__grp--solo' : ''}">
+    ${g.name ? `<${Hg} class="fees__name">${g.icon ? icon(g.icon) : ''}${esc(g.name)}</${Hg}>` : ''}
+    <ul class="fees__list">${g.rows.map(feeRow).join('')}</ul>
+  </div>`).join('') : ''}
 </div>`;
   }
   /* With amounts withheld, a block whose only row restates the category name (the two award entries,
@@ -219,7 +289,7 @@ function feeBlock(slug, { headingLevel = 2, id = 'fees' } = {}) {
     ${g.name ? `<${Hg} class="fees__name">${g.icon ? icon(g.icon) : ''}${esc(g.name)}</${Hg}>` : ''}
     ${showRows && !(g.url && !SHOW_FEE_AMOUNTS) ? `<ul class="fees__list">${g.rows.map(feeRow).join('')}</ul>` : ''}
     ${g.includes ? `<p class="fees__inc-h">${esc(g.includesTitle || 'Included')}</p><ul class="fees__inc">${g.includes.map(x => `<li>${icon('check')}<span>${esc(x)}</span></li>`).join('')}</ul>` : ''}
-    ${g.url ? `<p class="fees__grpgo"><a class="btn btn--red" href="${esc(g.url)}" rel="noopener">${g.name ? `Register for the ${esc(g.name)}` : 'Register'} ${icon('external-link')}</a></p>` : ''}
+    ${g.url && !regPaused() ? `<p class="fees__grpgo"><a class="btn btn--red" href="${esc(g.url)}" rel="noopener">${g.name ? `Register for the ${esc(g.name)}` : 'Register'} ${icon('external-link')}</a></p>` : ''}
   </div>`).join('');
   return `<div class="fees" id="${id}">
   <${H} class="fees__h">${esc(f.heading)}</${H}>
@@ -228,7 +298,7 @@ function feeBlock(slug, { headingLevel = 2, id = 'fees' } = {}) {
   <p class="fees__note">${icon('info')}<span>${SHOW_FEE_AMOUNTS
     ? 'All amounts are in Indian rupees and are the fees given by the organiser. The amount payable is confirmed on the registration form before you pay.'
     : 'The fee for each option is shown on the registration form, and is confirmed before you pay.'}</span></p>
-</div>`;
+</aside>`;
 }
 
 /* Conditions the organiser wants read before someone registers. Rendered as a bordered note
@@ -282,7 +352,7 @@ function passChooser(slug) {
     ${['vip', ...c.cats.map(x => x.id)].map(rates).join('')}
   </fieldset>
   <p class="pchoose__total" data-pass-total role="status">Select a pass type to begin.</p>
-  <a class="btn btn--red pchoose__go" href="#register" data-pass-continue aria-disabled="true">Continue to Registration ${icon('arrow-right')}</a>
+  ${regPaused() ? regSoon() : `<a class="btn btn--red pchoose__go" href="#register" data-pass-continue aria-disabled="true">Continue to Registration ${icon('arrow-right')}</a>`}
   <p class="pchoose__note">${icon('info')}<span>${SHOW_FEE_AMOUNTS
     ? 'All amounts include 18% GST as shown. The amount payable is confirmed on the registration form before you pay.'
     : 'The fee for the pass you choose is shown on the registration form, and is confirmed before you pay.'}</span></p>
@@ -323,7 +393,7 @@ function ticketCard(tk, headingLevel = 3, { price = true } = {}) {
   <div class="tcard__top">${icon(tk.icon, 'tcard__ic')}<span class="tcard__cat">${c.label}</span></div>
   <${H} class="tcard__title"><a href="/programs/${tk.slug}/">${esc(tk.name)}</a></${H}>
   <p>${esc(tk.summary)}</p>
-  <div class="tcard__meta">${price ? priceBadge(tk) : ''}<span class="badge">${icon('calendar-days')} 20–22 Dec 2026</span></div>
+  <div class="tcard__meta">${price ? priceBadge(tk) : ''}<span class="badge">${icon('calendar-days')} ${SITE.event.datesLabel}</span></div>
   <div class="tcard__actions">${registerAction(tk)}<a class="more" href="/programs/${tk.slug}/">Details<span class="sr-only"> about ${esc(tk.name)}</span></a></div>
 </article>`;
 }
@@ -367,8 +437,41 @@ function faqList(groups, headingLevel = 2) {
 </div>`).join('\n');
 }
 
-function ctaBand(title, text, href, label) {
-  return `<section class="sec sec--tight"><div class="wrap"><div class="cta-band"><div><h2>${title}</h2>${text ? `<p>${text}</p>` : ''}</div><a class="btn" href="${href}">${label} ${icon('arrow-right')}</a></div></div></section>`;
+/* ---------- one click to the booking page ----------
+   ADDED 17 Nov 2026, organiser: "when I click on the visitor, it was redirected to visitor page,
+   then registration ... this is the delay process". They were right, and it was not only Visitor.
+   The big Register button in a page hero and the one in the band at the foot of the page both
+   pointed at /programs/<slug>/ - a page on THIS site - even for the twelve categories that have a
+   direct booking link on file. So the visitor pressed Register, landed on another of our pages,
+   and had to find and press Register again there. Thirty buttons behaved that way, across 20 pages.
+
+   bookBtn returns the booking link when the category has one, and keeps the page hop only where
+   the visitor genuinely has to choose something on our side first - the pass chooser on Seminars,
+   the options on Cultural Fest, and Matrimonial Meet, which the organiser asked to keep
+   page-then-button. Those three need no special case: they are deliberately absent from
+   content/tickets99-links.js, so they have no bookingUrl and fall through to the page.
+
+   The LABEL stays the caller's. The pages say "Enter your film", "Book a stall", "Register to
+   visit", "Register as a performer" - the organiser's words, carrying the meaning of the button -
+   so this helper never rewrites them. It decides only where the button goes, and adds the off-site
+   affordances the ticket cards have always had and these buttons could not have while they pointed
+   inward: the external-link icon, rel=noopener, and the screen-reader note naming which
+   registration it opens. */
+function bookBtn(tk, label, cls = 'btn btn--red') {
+  if (regPaused()) return regSoon();
+  if (!tk) return `<a class="${cls}" href="/programs/">${label} ${icon('arrow-right')}</a>`;
+  if (tk.soldOut) return `<span class="status status--closed">${icon('circle-slash')} Sold out</span>`;
+  const url = bookingUrl(tk);
+  if (url) return `<a class="${cls}" href="${esc(url)}" rel="noopener">${label}<span class="sr-only"> for ${esc(tk.name)} (opens the registration site)</span>${icon('external-link')}</a>`;
+  const hash = feeHasBooking(tk.slug) ? '#fees' : '';
+  return `<a class="${cls}" href="/programs/${tk.slug}/${hash}">${label} ${icon('arrow-right')}</a>`;
+}
+
+function ctaBand(title, text, href, label, btn) {
+  /* btn: a ready-made button (see bookBtn) used in place of href/label, so a band can send the
+     visitor straight to the booking site with the off-site affordances that needs. */
+  const a = btn || `<a class="btn" href="${href}">${label} ${icon('arrow-right')}</a>`;
+  return `<section class="sec sec--tight"><div class="wrap"><div class="cta-band"><div><h2>${title}</h2>${text ? `<p>${text}</p>` : ''}</div>${a}</div></div></section>`;
 }
 
 /* ---------- navigation (new IA) ---------- */
@@ -381,8 +484,34 @@ const NAV = [
      collide with the Register button between 1141px and 1259px; this frees the space without
      shrinking any label below the 16px floor, and the page is still one click away. */
   { label: 'Exhibitors', href: '/exhibitors/' },
+  /* ADVERTISING LIVES IN HERE, and this is why (organiser, 16 Nov 2026: put Advertisement beside
+     Sponsorship in the bar). It will not go in the bar. The header row is capped at 1560px by the
+     page layout and does not grow on a wider monitor; the logo takes 120 and Register 113, which
+     leaves a 1275px strip. The nine items already use 1239 of it. "Advertisement" needs 137,
+     "Advertising" 110, and even "Ads" needs 46 - all more than the 36px spare, and at 1520px,
+     where the bar hands over to the menu button, the spare is 16. Measured 16 Nov 2026. Forced
+     in, the row runs into the Register button on a big screen and collapses to the menu button
+     on every 1366, 1440 and 1536px laptop - losing nine items to gain one.
+     As a drop-down it costs only the chevron, about 20px, which was paid for by taking 1px off
+     the padding of each item in assets/css/site.css.
+
+     TWO ENTRIES, ONE PER PAGE (organiser, 16 Nov 2026). It briefly carried a third, an anchor
+     to the Special Sponsorships heading on the sponsorship page, and that was one too many: a
+     menu of pages should list pages, not headings inside them.
+
+     Both entries are pages, and both are always built. */
+  { label: 'Sponsorship', id: 'menu-spons',
+    items: [['Sponsorship', '/sponsorship/'], ['Advertisement', '/advertising/']] },
   { label: 'Visitors', href: '/visitors/' },
   { label: 'Accessibility', href: '/accessibility/' },
+  /* NINE top-level items now, Sponsorship included (organiser, 16 Nov 2026), and Ambassadors
+     stays in the bar by the organiser's decision. Nine will not fit between 1141px and ~1400px
+     at the old sizes, so the width is taken off the SIDES in assets/css/site.css instead - the
+     header gutter, the logo, the mega-menu label and the Register button all shrink in that
+     band. Nothing is dropped from the bar. THE BAR IS FULL: there is no room for a tenth item at
+     any screen width, nor for a longer label on any existing one - see the measurements above
+     Sponsorship. Anything new goes in a drop-down, or something already there has to get shorter.
+     Re-check 1150px and 1520px after any change here. */
   { label: 'About Us', id: 'menu-about', items: [['About Us', '/about/'], ['FAQs', '/faq/']] },
   { label: 'Ambassadors', href: '/ambassadors/' },
   { label: 'Contact', href: '/contact/' },
@@ -401,10 +530,11 @@ function header(current) {
     ['Short Film Fest', '/expo/short-film-fest/', 'clapperboard'], ['Matrimonial Meet', '/expo/matrimonial-meet/', 'heart'], ['Gallery', '/gallery/', 'image'],
     ['Business Meets', '/expo/business-meets/', 'handshake'], ['Media Coverage', '/media/', 'newspaper'], ['Services', '/expo/services/', 'hand-helping'],
     ['Awards', '/expo/awards/', 'award'], ['Elderly Services', '/expo/elderly-services/', 'heart-handshake'],
+    ['Fashion Show', '/expo/fashion-show/', 'shirt'],
   ];
   if (SITE.msmeGrantActive) EDITION.push(['MSME Stall Grant', '/msme-stall-grant/', 'badge-indian-rupee']);
   const mega = `<div class="mega" id="mega-expo" hidden><div class="wrap mega__grid">
-      <div class="mega__intro"><b>Abilities India Expo 2026</b><p>${SITE.event.datesLabel} · ${SITE.event.venue.short}. Both B2B and B2C.</p><a class="btn btn--sm" href="/expo/">See all programs ${icon('arrow-right')}</a></div>
+      <div class="mega__intro"><b>Abilities India Expo 2027</b><p>${SITE.event.datesLabel} · ${SITE.event.venue.short}. Both B2B and B2C.</p><a class="btn btn--sm" href="/expo/">See all programs ${icon('arrow-right')}</a></div>
       <ul class="mega__list">${EDITION.map(([l, h, ic]) => `<li><a href="${h}"${isCur(h) ? ' aria-current="page"' : ''}>${icon(ic)}<span>${l}</span></a></li>`).join('')}</ul>
     </div></div>`;
   const items = NAV.map(n => {
@@ -435,12 +565,12 @@ function header(current) {
         ${items}
       </ul>
       <div class="nav__mobile-cta">
-        <a class="btn btn--red" href="/programs/">${t('register')} ${icon('arrow-right')}</a>
+        ${SITE.event.registrationPaused ? '' : `<a class="btn btn--red" href="/programs/">${t('register')} ${icon('arrow-right')}</a>`}
         <a class="btn btn--line" href="tel:${tel}">${icon('phone')} Call ${SITE.contact.phone}</a>
         <a class="btn btn--line" href="https://wa.me/${SITE.contact.whatsapp}" target="_blank" rel="noopener">${icon('message-circle')} Chat on WhatsApp<span class="sr-only"> (opens in a new tab)</span></a>
       </div>
     </nav>
-    <a class="btn btn--red btn--sm hdr__reg hdr__reg--main" href="/programs/">${t('register')}</a>
+    ${SITE.event.registrationPaused ? '' : `<a class="btn btn--red btn--sm hdr__reg hdr__reg--main" href="/programs/">${t('register')}</a>`}
   </div>
 </header>
 <div class="scrim" hidden></div>
@@ -461,8 +591,26 @@ function langMenu(cur, p = '/') {
         </ul>
       </div>`;
 }
-/* VERSION B: every language is selectable (demo uses on-page translation; production uses reviewed pages — see README) */
-const langButtons = () => LANGS.map(l => `<li><button type="button" class="langopt" data-lang="${l.code}" lang="${l.code}" aria-pressed="${l.code === 'en'}">${l.native}${l.native === l.english ? '' : `<span>${l.english}</span>`}</button></li>`).join('\n          ');
+/* VERSION B: every language is selectable (demo uses on-page translation; production uses reviewed pages — see README)
+
+   translate="no" IS LOAD-BEARING - do not drop it. This list is the one thing on the page that
+   must NOT be translated: its job is to let people find their own language, in their own script,
+   whatever language the page happens to be in at that moment. Without it Google rewrites the
+   native names along with everything else, and measured on 16 Nov 2026 that was not merely
+   cosmetic - with the page in Urdu, 15 of the 28 names were rewritten and the Marathi button
+   read "اردو" (Urdu) while Manipuri collapsed to "...". A Marathi speaker arriving on a page
+   somebody had left in Urdu could not find Marathi. `lang` alone does not prevent this; the
+   widget honours translate="no" (the same guard .lang__cur already carries in site.js). */
+/* THE BUTTON ITSELF STAYS LEFT-TO-RIGHT; only the native name is direction-aware, inside <bdi>.
+   dir="auto" used to sit on the button, and for Urdu and Sindhi it resolved the whole control to
+   rtl. .langopt is `display: flex; flex-direction: column; align-items: flex-start`, and in a
+   column flex box flex-start is the INLINE start - which in rtl is the RIGHT edge. So those two
+   rows, and their English sub-labels, sat hard against the right of the list while the other 26
+   lined up on the left (reported with a screenshot, 16 Nov 2026).
+   <bdi> is exactly the element for this: it carries dir="auto" and unicode-bidi: isolate of its
+   own, so اردو still renders right-to-left as a run and cannot reorder anything around it, while
+   the button stays an ordinary left-aligned control like every other one. */
+const langButtons = () => LANGS.map(l => `<li><button type="button" class="langopt" data-lang="${l.code}" lang="${l.code}" translate="no" aria-pressed="${l.code === 'en'}"><bdi>${l.native}</bdi>${l.native === l.english ? '' : `<span>${l.english}</span>`}</button></li>`).join('\n          ');
 
 /* VERSION B: right-side sticky dock (Accessibility Tools · Language · Audio) + back to top */
 function dock() {
@@ -506,7 +654,13 @@ function dock() {
   <form class="vpanel__form"><label for="vp-in">Prefer typing?</label><div><input id="vp-in" type="text" autocomplete="off" placeholder="e.g. register"><button class="btn btn--sm" type="submit">Go</button></div></form>
 </div>
 <button class="totop" type="button" hidden>${icon('arrow-up')}<span class="sr-only">Back to top of page</span></button>
-<div id="gt-el" hidden></div>`;
+<div id="gt-el" hidden></div>
+<!-- The languages on offer, straight from i18n/languages.js, so assets/js/site.js need not keep a
+     second copy of the list. Before 16 Nov 2026 the names lived in both files and had to be edited
+     together; at 28 languages that is a bug waiting to happen. A type="application/json" block is
+     data, never executed, so the Content-Security-Policy does not have to allow anything new, and
+     site.js falls back to English alone if this block is ever missing. -->
+<script id="aie-langs" type="application/json">${JSON.stringify(LANGS.map(l => ({ code: l.code, native: l.native, english: l.english })))}</script>`;
 }
 
 function a11yPanel() {
@@ -596,6 +750,8 @@ function footer(path) {
       ['Visitors', '/visitors/'],
       ['Exhibitors', '/exhibitors/'],
       ['Sponsors & partners', '/sponsors/'],
+      ['Sponsorship', '/sponsorship/'],
+      ['Advertising at the venue', '/advertising/'],
       ['FAQs', '/faq/'],
     ]],
     ['Information', [
@@ -617,8 +773,11 @@ function footer(path) {
         ${/* The home page already carries "Every ability has a place here." as its h1, so printing
               it again here put the same sentence on that page twice (audit, 10 Nov 2026). Every
               other page keeps it, where it is the only place the line appears. */''}
-        <p class="ftr3__slogan">${path === '/' ? 'One expo, fifteen ways to <em>take part.</em>' : 'Every ability has a place <em>here.</em>'}</p>
-        <a class="btn btn--white" href="/programs/">Browse all 15 categories ${icon('arrow-right')}</a>
+        <p class="ftr3__slogan">${path === '/' ? `One expo, ${TICKETS.length} ways to <em>take part.</em>` : 'Every ability has a place <em>here.</em>'}</p>
+        ${/* COUNTED, NOT TYPED. Both lines above and here said "fifteen" and "15" in words and digits
+      on every page of the site, so the Fashion Show (the 16th category, 19 Nov 2026) would have
+      made the footer contradict the hub it links to. They now read TICKETS.length. */''}
+        <a class="btn btn--white" href="/programs/">Browse all ${TICKETS.length} categories ${icon('arrow-right')}</a>
       </div>
       <div class="ftr3__cols">
 
@@ -675,11 +834,22 @@ function orgLd() {
     email: SITE.contact.emails[0], telephone: SITE.contact.phone,
     address: { '@type': 'PostalAddress', streetAddress: a.line, addressLocality: a.city, postalCode: a.postcode, addressRegion: a.region, addressCountry: a.country } };
 }
+/* The WebSite node. Search engines use it to tie the domain to a name and a publisher,
+   and it is the node Google looks for when deciding what to call the site in a sitelinks
+   block. It carries NO SearchAction: that property is a promise that a query string can be
+   handed to a working site search, and this site has none. Declaring one that 404s is worse
+   than declaring nothing, so it is left out until a real search exists.
+   `publisher` points at the Organization already in the graph rather than repeating it. */
+function webSiteLd() {
+  return { '@type': 'WebSite', '@id': SITE.baseUrl + '/#website', url: SITE.baseUrl + '/',
+    name: SITE.name, inLanguage: 'en-IN', publisher: { '@id': SITE.baseUrl + '/#organiser' } };
+}
 function eventLd(extra = {}) {
   const v = SITE.event.venue;
-  return { '@type': 'Event', '@id': SITE.baseUrl + '/#event', name: `${SITE.name} 2026 — ${SITE.edition}`,
+  return { '@type': 'Event', '@id': SITE.baseUrl + '/#event', name: `${SITE.name} 2027 — ${SITE.edition}`,
     description: SITE.positioning, startDate: SITE.event.startDate, endDate: SITE.event.endDate,
-    eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    eventStatus: 'https://schema.org/EventScheduled',
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     location: { '@type': 'Place', name: v.name, address: { '@type': 'PostalAddress', addressLocality: 'Bengaluru', addressRegion: v.region, addressCountry: v.country } },
     image: [mediaUrlAbs('/assets/img/og-default.png')], organizer: { '@id': SITE.baseUrl + '/#organiser' }, ...extra };
 }
@@ -710,7 +880,7 @@ const PAGE_PIC = {
   '/faq/': ['ai-support.jpg', 'Illustration: a support desk team helping visitors', 1],
   '/venue/': ['ktpo.webp', 'The faceted grey and red facade of KTPO in Whitefield, Bengaluru', 0],
   '/msme-stall-grant/': ['gallery-4.jpg', 'An exhibitor stall at the 1st Edition', 0],
-  '/ambassadors/': ['boniface-prabhu.webp', 'Boniface Prabhu', 0],
+  '/ambassadors/': ['boniface-prabhu.webp', 'Dr Boniface Prabhu', 0],
   '/expo/': ['gallery-9.jpg', 'Visitors in wheelchairs and families exploring the expo', 0],
   '/sponsors/': ['gallery-3.jpg', 'Visitors at an exhibitor stall', 0],
   '/gallery/': ['gallery-8.jpg', 'Visitors in wheelchairs at the expo', 0],
@@ -760,7 +930,7 @@ function layout({ path: p, title, description, body, trail, ld = [], noindex = f
     body = body.replace('<section class="phero"><!--PHERO_PIC-->', PLAIN);
   }
   const url = SITE.baseUrl + p;
-  const graph = [orgLd(), ...ld];
+  const graph = [orgLd(), webSiteLd(), ...ld];
   if (trail && trail.length > 1) graph.push(breadcrumbLd(trail.map(([n, h], i) => [n, i === trail.length - 1 ? p : h])));
   const published = LANGS.filter(l => l.published && l.reviewed);
   return `<!doctype html>
@@ -780,7 +950,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : ''}
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${mediaUrlAbs('/assets/img/og-default.png')}">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${SITE.name} 2026 — ${SITE.event.datesLabel}, ${SITE.event.venue.short}">
+<meta property="og:image:alt" content="${SITE.name} 2027 — ${SITE.event.venue.short}">
 <meta property="og:locale" content="en_IN">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
@@ -792,7 +962,34 @@ ${noindex ? '<meta name="robots" content="noindex">' : ''}
 <link rel="preload" href="/assets/fonts/source-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/source-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/site.css?v=${BUILD_ID}">
-<script>(function(d){try{var s=localStorage;['contrast','spacing','links','simple','motion'].forEach(function(k){if(s.getItem('aie-'+k)==='1')d.setAttribute('data-a11y-'+k,'')});var t=s.getItem('aie-text');if(t)d.setAttribute('data-a11y-text',t);var c=s.getItem('aie-cv');if(c)d.setAttribute('data-cv',c)}catch(e){}d.classList.add('js')})(document.documentElement)</script>
+<!-- Runs BEFORE the body is parsed, so everything it decides is true at the first
+     paint. Two jobs, and the second one is why it is worth the bytes:
+
+     1. restore the saved accessibility preferences, so a visitor who asked for
+        high contrast never sees one frame of the ordinary page; and
+     2. decide, on a phone, that the four tools belong in the menu.
+
+     (2) FIXES A FLASH ON EVERY NAVIGATION (organiser, 13 Nov 2026). The tools -
+     Accessibility Tools, Change language, Listen to this page, Speak to the
+     website - are written into the fixed right-edge dock in the markup, and
+     assets/js/site.js MOVES them into the menu. That script is deferred, so it
+     cannot run until the whole document has parsed: until then the dock paints
+     exactly where it used to be. Measured on a throttled phone profile this was
+     seconds of visible icons on every page load, which is what was reported.
+
+     Setting data-dock here, in the head, closes the window: the stylesheet
+     hides the tools while they are still inside .dock (r82), and the page's
+     right gutter is the final 16px from the start instead of jumping in from
+     52px when the move lands.
+
+     NO-JAVASCRIPT IS UNCHANGED. With scripting off this never runs, the
+     attribute is never set, r82 never matches, and the dock stays on the right
+     edge with its 52px of clearance - which is the fallback that was always
+     intended. The timeout covers the other failure: scripting on but site.js
+     never arriving. If the tools are still sitting in the dock after five
+     seconds nothing is going to move them, so the attribute is dropped and the
+     dock comes back rather than leaving a phone with no tools at all. -->
+<script>(function(d){try{var s=localStorage;['contrast','spacing','links','simple','motion'].forEach(function(k){if(s.getItem('aie-'+k)==='1')d.setAttribute('data-a11y-'+k,'')});var t=s.getItem('aie-text');if(t)d.setAttribute('data-a11y-text',t);var c=s.getItem('aie-cv');if(c)d.setAttribute('data-cv',c)}catch(e){}d.classList.add('js');try{if(window.matchMedia&&matchMedia('(max-width: 860px)').matches){d.setAttribute('data-dock','menu');setTimeout(function(){var n=d.querySelector('[data-dock-tools]');if(n&&n.closest('.dock'))d.removeAttribute('data-dock')},5000)}}catch(e){}})(document.documentElement)</script>
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })}</script>
 </head>
 <body class="dark-hero${p === "/" ? " is-home" : ""}">
@@ -807,5 +1004,47 @@ ${footer(p)}
 `;
 }
 
-module.exports = { mediaUrl, mediaUrlAbs, MEDIA_BASE, MEDIA_UNMAPPED, SITE, CATEGORIES, TICKETS, EXPERIENCES, LANGS, esc, icon, t, img, imgSize, flag, nt, tel,
-  bookingUrl, registerAction, priceBadge, feeBlock, passChooser, feeBadgeText, termsBlock, FEES, ticketCard, ticketBySlug, catOf, crumbs, pageHero, listenBtn, faqList, ctaBand, layout, eventLd, ROOT };
+/* ---------- Rates that ARE published ----------
+   SHOW_FEE_AMOUNTS is false and no ticket price appears anywhere on this site. Three things are
+   deliberately outside that rule, because the organiser publishes them themselves in a rate card
+   they hand to buyers: the sponsorship packages, venue advertising, and the workshop slots below.
+
+   AMOUNTS ARE STORED WITHOUT GST AND THE TOTAL IS WORKED OUT HERE, never typed twice. Every total
+   the organiser wrote is exactly 1.18x the amount (10,000 -> 11,800; 20,000 -> 23,600;
+   35,000 -> 41,300), so one formula reproduces all of them and cannot drift. If a row is ever
+   priced at something other than amount + 18%, it has to stop being derived and be stored as sent.
+
+   WORKSHOP SLOTS, supplied 17 Nov 2026. They match what the booking site already lists under
+   "Workshops & Demonstrations", which is recorded in content/tickets99-links.js - the same three
+   figures, so the page and the checkout agree. The slot is bought by whoever is PRESENTING, not
+   by people watching; that is why the rates sit on the workshop registration page and on the
+   advertising page, and not in front of visitors looking for something to attend. */
+const RATE_GST = 0.18;
+/* inr() is defined above, at the top of this file, and includes the rupee sign. */
+/* A LONGER SLOT IS ARRANGED BY PHONE (organiser, 17 Nov 2026: "For more time contact
+   08858367546"). Twenty minutes is the longest slot that can be booked online.
+
+   THIS NUMBER IS NOT THE ONE ON THE REST OF THE SITE AND HAS NOT BEEN RECONCILED.
+   Everywhere else - the header, the footer, every contact block - is SITE.contact.phone,
+   +91 8848367546. The organiser sent 08858367546 for this line: the third digit differs, 5
+   against 4. It is published exactly as sent, because a number is the kind of thing that is
+   copied from a source, not guessed at, and the organiser may well be giving a second line for
+   workshop bookings. It is on the open-questions list for them to confirm. If the answer is
+   that it was a typo, change WORKSHOP_MORE_PHONE to SITE.contact.phone and this comment goes.
+
+   The leading 0 is the Indian trunk prefix. It is shown as sent and dialled as +91, which is
+   what makes the link work from outside India and on a phone that is not roaming on an Indian
+   network. */
+const WORKSHOP_MORE_PHONE = { show: '08858367546', dial: '+918858367546' };
+const WORKSHOP_SLOTS = [['5 minutes', 10000], ['10 minutes', 20000], ['20 minutes', 35000]];
+/* One row per rate: what you get on the left, the amount and the amount with tax on the right. */
+const rateRows = (rates) => `<ul class="adrates">${rates.map(([what, amt]) => `<li><span>${what}</span><b>${inr(amt)}<small>${inr(Math.round(amt * (1 + RATE_GST)))} with 18% GST</small></b></li>`).join('')}</ul>`;
+/* The workshop rates as they appear on /programs/workshop/. */
+const workshopRates = () => `<h2 id="rates">Slot rates</h2>
+<p>A slot is booked by the organisation presenting. Each rate is the amount before tax; the figure
+   beneath it is what you pay with 18% GST.</p>
+${rateRows(WORKSHOP_SLOTS)}
+<p class="rate-note">${icon('phone')} Need longer than 20 minutes? Call <a href="tel:${WORKSHOP_MORE_PHONE.dial}">${WORKSHOP_MORE_PHONE.show}</a> and we will arrange it.</p>`;
+
+module.exports = { RATE_GST, inr, rateRows, WORKSHOP_SLOTS, WORKSHOP_MORE_PHONE, workshopRates, mediaUrl, mediaUrlAbs, MEDIA_BASE, MEDIA_UNMAPPED, SITE, CATEGORIES, TICKETS, EXPERIENCES, LANGS, AD_LINKS, esc, icon, t, img, imgSize, flag, nt, tel,
+  bookingUrl, registerAction, bookBtn, regPaused, regSoon, priceBadge, feeBlock, passChooser, feeBadgeText, termsBlock, FEES, ticketCard, ticketBySlug, catOf, crumbs, pageHero, listenBtn, faqList, ctaBand, layout, eventLd, ROOT };

@@ -1,4 +1,18 @@
 /* Abilities India Expo — site behaviour (no framework). Progressive enhancement: every page works without JS. */
+
+/* ---------------- The languages on offer ----------------
+   One table, shared by the three places that care: the header switcher, the Accessibility Tools
+   panel and the voice assistant. build/lib.js writes it into every page from i18n/languages.js,
+   so adding a language there adds it everywhere - including to the spoken command "change the
+   language to Bengali" - with no edit needed here. Widened from five languages to twenty-eight
+   on 16 Nov 2026; a second hand-written copy of the list in this file would not survive that.
+   If the block is ever missing - an old page out of a cache, say - the site stays in English
+   rather than offering languages it would then fail to switch to. */
+var AIE_LANGS = (function () {
+  var el = document.getElementById('aie-langs'), out = null;
+  try { out = JSON.parse(el.textContent); } catch (e) {}
+  return (out && out.length) ? out : [{ code: 'en', native: 'English', english: 'English' }];
+})();
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -7,7 +21,7 @@
   function store(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
   function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function announce(msg) { var l = $('#live'); if (!l) return; l.textContent = ''; setTimeout(function () { l.textContent = msg; }, 60); }
-  var desktop = window.matchMedia('(min-width: 1141px)');
+  var desktop = window.matchMedia('(min-width: 1520px)');
 
   if (window.lucide) window.lucide.createIcons({ attrs: { 'aria-hidden': 'true', focusable: 'false' } });
 
@@ -219,7 +233,7 @@
       $$('[aria-hidden="true"], .sr-only:not(.speech-prefix), script, style, [data-speech], .flag, .crumbs, .subnav', c).forEach(function (n) { n.remove(); });
       /* A label sits immediately before the thing it labels, with no punctuation between them,
          because on screen the line break does that job. textContent has no line breaks, so it comes
-         out as one run-on word: "Dates20 - 22 December 2026", "Abilities India Expo 2026Every
+         out as one run-on word: "Dates12 – 14 April 2027", "Abilities India Expo 2027Every
          ability has a place here". A colon or full stop separates them and gives the voice somewhere
          to breathe. <small> takes a colon because it names the value after it; the h1 kicker takes a
          full stop because it is a line of its own, not a label. */
@@ -457,9 +471,13 @@
      The widget is driven through its own <select> (.goog-te-combo) instead of cookie + reload: Google
      restores the original text when the select is cleared, so switching back to English (or on to a third
      language) leaves no half-translated page behind. */
-  var NAMES = { en: 'English', hi: 'Hindi', kn: 'Kannada', ml: 'Malayalam', ta: 'Tamil', te: 'Telugu' };
-  var NATIVE = { en: 'English', hi: 'हिन्दी', kn: 'ಕನ್ನಡ', ml: 'മലയാളം', ta: 'தமிழ்', te: 'తెలుగు' };
-  function cookieLang() { var m = document.cookie.match(/(?:^|;\s*)googtrans=\/en\/([a-z]{2})/); return (m && NAMES[m[1]]) ? m[1] : null; }
+  var NAMES = {}, NATIVE = {};
+  AIE_LANGS.forEach(function (l) { NAMES[l.code] = l.english; NATIVE[l.code] = l.native; });
+  /* Google's codes are not all two letters - Konkani is "gom", Santali "sat", Manipuri
+     "mni-Mtei" - so the cookie it writes has to be read as a code of any shape. The old
+     two-letter pattern could not see those, and a visitor who had chosen one came back to a
+     page that believed it was in English while Google was still translating it. */
+  function cookieLang() { var m = document.cookie.match(/(?:^|;\s*)googtrans=\/en\/([\w-]+)/); return (m && NAMES[m[1]]) ? m[1] : null; }
   var saved = null; try { saved = localStorage.getItem('aie-lang'); } catch (e) {}
   var cur = (saved && NAMES[saved]) ? saved : (cookieLang() || 'en');
   var gt = 'none';          // none | loading | ready
@@ -772,7 +790,7 @@
       micAgain: "Speak", micStop: "Stop listening",
       speakAgain: "Press the mic to speak again, or type below.",
       reading: 'Reading this page.', stopped: 'Stopped.',
-      dates: 'Abilities India Expo 2026 runs for three days, from the twentieth to the twenty-second of December, twenty twenty-six, at KTPO in Bengaluru.',
+      dates: 'Abilities India Expo 2027 runs for three days, from the twelfth to the fourteenth of April, twenty twenty-seven, at KTPO in Bengaluru.',
       venue: 'The venue is KTPO International Exhibition and Convention Centre, Whitefield, Bengaluru, Karnataka.',
       eligibility: 'Anyone may attend. There are fifteen ways to take part, including visitor, exhibitor, job seeker, employer, performer and award entry. I am opening Programs and Registration and I will read the categories to you.',
       help: 'You can say: I want to register as a visitor. Register as an exhibitor. Open the shopping fest. Where is the venue. When is the expo. Read this page. Make the text bigger. High contrast. Change the language to Telugu. Go back.',
@@ -783,7 +801,7 @@
       micAgain: "बोलिए", micStop: "सुनना बंद करें",
       speakAgain: "दोबारा बोलने के लिए माइक दबाइए, या नीचे टाइप कीजिए।",
       reading: 'यह पृष्ठ पढ़ रहे हैं।', stopped: 'रोक दिया।',
-      dates: 'एबिलिटीज़ इंडिया एक्सपो 2026, बीस से बाईस दिसंबर 2026 तक, केटीपीओ बेंगलुरु में होगा।',
+      dates: 'एबिलिटीज़ इंडिया एक्सपो 2027, बारह से चौदह अप्रैल 2027 तक, केटीपीओ बेंगलुरु में होगा।',
       venue: 'स्थान है केटीपीओ इंटरनेशनल एग्ज़िबिशन एंड कन्वेंशन सेंटर, बेंगलुरु, कर्नाटक।',
       eligibility: 'कोई भी भाग ले सकता है। पंजीकरण की पंद्रह श्रेणियाँ हैं। मैं पंजीकरण पृष्ठ खोल रहा हूँ।',
       help: 'आप कह सकते हैं: आगंतुक के रूप में पंजीकरण। प्रदर्शक के रूप में पंजीकरण। शॉपिंग फेस्ट खोलिए। स्थान कहाँ है। यह पृष्ठ पढ़िए। बड़ा टेक्स्ट। भाषा बदलिए।',
@@ -794,7 +812,7 @@
       micAgain: "ಮಾತನಾಡಿ", micStop: "ಕೇಳುವುದನ್ನು ನಿಲ್ಲಿಸಿ",
       speakAgain: "ಮತ್ತೆ ಮಾತನಾಡಲು ಮೈಕ್ ಒತ್ತಿರಿ, ಅಥವಾ ಕೆಳಗೆ ಟೈಪ್ ಮಾಡಿ.",
       reading: 'ಈ ಪುಟವನ್ನು ಓದುತ್ತಿದ್ದೇನೆ.', stopped: 'ನಿಲ್ಲಿಸಲಾಗಿದೆ.',
-      dates: 'ಅಬಿಲಿಟೀಸ್ ಇಂಡಿಯಾ ಎಕ್ಸ್‌ಪೋ 2026, ಡಿಸೆಂಬರ್ ಇಪ್ಪತ್ತರಿಂದ ಇಪ್ಪತ್ತೆರಡರವರೆಗೆ, ಬೆಂಗಳೂರಿನ ಕೆಟಿಪಿಒ ನಲ್ಲಿ ನಡೆಯುತ್ತದೆ.',
+      dates: 'ಅಬಿಲಿಟೀಸ್ ಇಂಡಿಯಾ ಎಕ್ಸ್‌ಪೋ 2027, ಏಪ್ರಿಲ್ ಹನ್ನೆರಡರಿಂದ ಹದಿನಾಲ್ಕರವರೆಗೆ, ಬೆಂಗಳೂರಿನ ಕೆಟಿಪಿಒ ನಲ್ಲಿ ನಡೆಯುತ್ತದೆ.',
       venue: 'ಸ್ಥಳ: ಕೆಟಿಪಿಒ ಇಂಟರ್‌ನ್ಯಾಶನಲ್ ಎಕ್ಸಿಬಿಷನ್ ಅಂಡ್ ಕನ್ವೆನ್ಶನ್ ಸೆಂಟರ್, ಬೆಂಗಳೂರು, ಕರ್ನಾಟಕ.',
       eligibility: 'ಯಾರು ಬೇಕಾದರೂ ಭಾಗವಹಿಸಬಹುದು. ನೋಂದಣಿಯ ಹದಿನೈದು ವಿಭಾಗಗಳಿವೆ. ನಾನು ನೋಂದಣಿ ಪುಟವನ್ನು ತೆರೆಯುತ್ತಿದ್ದೇನೆ.',
       help: 'ನೀವು ಹೀಗೆ ಹೇಳಬಹುದು: ಸಂದರ್ಶಕರಾಗಿ ನೋಂದಣಿ. ಪ್ರದರ್ಶಕರಾಗಿ ನೋಂದಣಿ. ಶಾಪಿಂಗ್ ಫೆಸ್ಟ್ ತೆರೆಯಿರಿ. ಸ್ಥಳ ಎಲ್ಲಿದೆ. ಈ ಪುಟ ಓದಿ. ದೊಡ್ಡ ಅಕ್ಷರ.',
@@ -805,7 +823,7 @@
       micAgain: "സംസാരിക്കൂ", micStop: "കേൾക്കുന്നത് നിർത്തുക",
       speakAgain: "വീണ്ടും സംസാരിക്കാൻ മൈക്ക് അമർത്തൂ, അല്ലെങ്കിൽ താഴെ ടൈപ്പ് ചെയ്യൂ.",
       reading: 'ഈ പേജ് വായിക്കുന്നു.', stopped: 'നിർത്തി.',
-      dates: 'അബിലിറ്റീസ് ഇന്ത്യ എക്സ്പോ 2026, ഡിസംബർ ഇരുപത് മുതൽ ഇരുപത്തിരണ്ട് വരെ, ബെംഗളൂരുവിലെ കെ ടി പി ഒ യിൽ നടക്കും.',
+      dates: 'അബിലിറ്റീസ് ഇന്ത്യ എക്സ്പോ 2027, ഏപ്രിൽ പന്ത്രണ്ട് മുതൽ പതിന്നാല് വരെ, ബെംഗളൂരുവിലെ കെ ടി പി ഒ യിൽ നടക്കും.',
       venue: 'വേദി: കെ ടി പി ഒ ഇന്റർനാഷണൽ എക്സിബിഷൻ ആൻഡ് കൺവെൻഷൻ സെന്റർ, ബെംഗളൂരു, കർണാടക.',
       eligibility: 'ആർക്കും പങ്കെടുക്കാം. രജിസ്ട്രേഷന് പതിനഞ്ച് വിഭാഗങ്ങളുണ്ട്. ഞാൻ രജിസ്ട്രേഷൻ പേജ് തുറക്കുന്നു.',
       help: 'നിങ്ങൾക്ക് പറയാം: സന്ദർശകനായി രജിസ്റ്റർ ചെയ്യണം. എക്സിബിറ്റർ ആയി രജിസ്റ്റർ ചെയ്യണം. ഷോപ്പിംഗ് ഫെസ്റ്റ് തുറക്കൂ. വേദി എവിടെയാണ്. ഈ പേജ് വായിക്കൂ.',
@@ -816,7 +834,7 @@
       micAgain: "பேசுங்கள்", micStop: "கேட்பதை நிறுத்து",
       speakAgain: "மீண்டும் பேச மைக்கை அழுத்தவும், அல்லது கீழே தட்டச்சு செய்யவும்.",
       reading: 'இந்தப் பக்கத்தை வாசிக்கிறேன்.', stopped: 'நிறுத்தப்பட்டது.',
-      dates: 'அபிலிட்டீஸ் இந்தியா எக்ஸ்போ 2026, டிசம்பர் இருபது முதல் இருபத்திரண்டு வரை, பெங்களூரு கே டி பி ஓ வில் நடைபெறும்.',
+      dates: 'அபிலிட்டீஸ் இந்தியா எக்ஸ்போ 2027, ஏப்ரல் பன்னிரண்டு முதல் பதினான்கு வரை, பெங்களூரு கே டி பி ஓ வில் நடைபெறும்.',
       venue: 'இடம்: கே டி பி ஓ இன்டர்நேஷனல் எக்ஸிபிஷன் அண்ட் கன்வென்ஷன் சென்டர், பெங்களூரு, கர்நாடகா.',
       eligibility: 'யார் வேண்டுமானாலும் கலந்துகொள்ளலாம். பதிவுக்கு பதினைந்து பிரிவுகள் உள்ளன. பதிவுப் பக்கத்தைத் திறக்கிறேன்.',
       help: 'நீங்கள் சொல்லலாம்: பார்வையாளராகப் பதிவு செய்ய வேண்டும். கண்காட்சியாளராகப் பதிவு. ஷாப்பிங் ஃபெஸ்ட் திறக்கவும். இடம் எங்கே. இந்தப் பக்கத்தை வாசி.',
@@ -827,7 +845,7 @@
       micAgain: "మాట్లాడండి", micStop: "వినడం ఆపు",
       speakAgain: "మళ్లీ మాట్లాడటానికి మైక్ నొక్కండి, లేదా క్రింద టైప్ చేయండి.",
       reading: 'ఈ పేజీని చదువుతున్నాను.', stopped: 'ఆపివేయబడింది.',
-      dates: 'ఎబిలిటీస్ ఇండియా ఎక్స్‌పో 2026, డిసెంబర్ ఇరవై నుండి ఇరవై రెండు వరకు, బెంగళూరులోని కె టి పి ఓ లో జరుగుతుంది.',
+      dates: 'ఎబిలిటీస్ ఇండియా ఎక్స్‌పో 2027, ఏప్రిల్ పన్నెండు నుండి పద్నాలుగు వరకు, బెంగళూరులోని కె టి పి ఓ లో జరుగుతుంది.',
       venue: 'వేదిక: కె టి పి ఓ ఇంటర్నేషనల్ ఎగ్జిబిషన్ అండ్ కన్వెన్షన్ సెంటర్, బెంగళూరు, కర్ణాటక.',
       eligibility: 'ఎవరైనా పాల్గొనవచ్చు. నమోదుకు పదిహేను విభాగాలు ఉన్నాయి. నేను నమోదు పేజీని తెరుస్తున్నాను.',
       help: 'మీరు ఇలా చెప్పవచ్చు: సందర్శకుడిగా నమోదు చేయాలి. ఎగ్జిబిటర్‌గా నమోదు. షాపింగ్ ఫెస్ట్ తెరవండి. వేదిక ఎక్కడ ఉంది. ఈ పేజీని చదవండి.',
@@ -876,6 +894,35 @@
   }
   function toggleTo(name, on) { var b = document.querySelector('[data-toggle="' + name + '"]'); if (b && (b.getAttribute('aria-pressed') === 'true') !== on) b.click(); }
 
+  /* Spoken languages. Both the pattern and the lookup are built from AIE_LANGS, so a language
+     added to i18n/languages.js can be asked for out loud the moment it appears in the menu -
+     "change the language to Bengali", or just its own name in its own script. Longest name
+     first, so "Mizo tawng" wins over "Mizo". Names in Latin letters are fenced with word
+     boundaries; names in Indic scripts are not, because to JavaScript every letter of those
+     scripts is a non-word character, and a \b beside one would stop it matching at all. */
+  var LANGWORDS = {}, LANGRE = null;
+  (function () {
+    var EXTRA = { 'हिंदी': 'hi', 'oriya': 'or', 'odiya': 'or', 'bangla': 'bn', 'meitei': 'mni-Mtei', 'panjabi': 'pa', 'sanskrit language': 'sa' };
+    AIE_LANGS.forEach(function (l) {
+      var words = [l.english, l.native];
+      /* A name carrying a second one in brackets - "Manipuri (Meiteilon)" - answers to either
+         half on its own, which is how people actually say it. */
+      var par = l.english.match(/^(.*?)\s*\((.*)\)\s*$/);
+      if (par) words.push(par[1], par[2]);
+      words.forEach(function (w) {
+        w = String(w || '').trim().toLowerCase();
+        if (w && !LANGWORDS[w]) LANGWORDS[w] = l.code;
+      });
+    });
+    Object.keys(EXTRA).forEach(function (k) { if (NAMES_HAS(EXTRA[k])) LANGWORDS[k] = EXTRA[k]; });
+    function NAMES_HAS(code) { for (var i = 0; i < AIE_LANGS.length; i++) if (AIE_LANGS[i].code === code) return true; return false; }
+    var alts = Object.keys(LANGWORDS).sort(function (a, b) { return b.length - a.length; }).map(function (k) {
+      var esc = k.replace(/[()]/g, '\\$&');
+      return /^[a-z0-9 ]+$/.test(k) ? '\\b' + esc + '\\b' : esc;
+    });
+    LANGRE = new RegExp('(' + alts.join('|') + ')', 'i');
+  })();
+
   var lastSaid = '';
   var DISPLAY_COMMANDS = [
     [/black (and|&|n) white|black ?& ?white|grey ?scale|gray ?scale|monochrome|no colou?rs?|colou?rless/i, function () { press('[data-cv="mono"]'); done('Black and white is on. Say “normal colours” to undo.'); }],
@@ -897,10 +944,10 @@
     [/(scroll|go|move) up|previous section/i, function () { window.scrollBy({ top: -innerHeight * 0.8 }); done('Scrolled up.'); }],
     [/(go to |back to )?(the )?top$/i, function () { window.scrollTo(0, 0); done('At the top of the page.'); }],
     [/go back|previous page/i, function () { done('Going back.'); setTimeout(function () { history.back(); }, 600); }],
-    [/(?:\b(?:hindi|kannada|malayalam|tamil|telugu|english)\b|हिन्दी|हिंदी|ಕನ್ನಡ|മലയാളം|தமிழ்|తెలుగు)/i, function () {
-      var m = lastSaid.match(/(hindi|kannada|malayalam|tamil|telugu|english|हिन्दी|ಕನ್ನಡ|മലയാളം|தமிழ்|తెలుగు)/i)[1].toLowerCase();
-      var code = { english: 'en', hindi: 'hi', kannada: 'kn', malayalam: 'ml', tamil: 'ta', telugu: 'te',
-                   'हिन्दी': 'hi', 'ಕನ್ನಡ': 'kn', 'മലയാളം': 'ml', 'தமிழ்': 'ta', 'తెలుగు': 'te' }[m];
+    [LANGRE, function () {
+      var hit = lastSaid.match(LANGRE);
+      var code = hit ? LANGWORDS[hit[1].toLowerCase()] : null;
+      if (!code) { done('Sorry, I did not catch which language.'); return; }
       /* Store the choice immediately so the very next thing the assistant says is already in that
          language — the page translation lands a moment later and root.lang follows then. */
       try { localStorage.setItem('aie-lang', code === 'en' ? '' : code); } catch (e) {}
@@ -918,6 +965,10 @@
     { s: 90, re: /job ?seeker|seeking (a )?job|looking for (a )?job|want (a )?job|need (a )?job/i, path: '/programs/job-seeker/', name: 'job seeker registration', read: true },
     { s: 90, re: /employer|hiring|recruit\w*|post (a )?vacanc/i, path: '/programs/employer/', name: 'employer registration', read: true },
     { s: 88, re: /sponsor\w*|associate with/i, path: '/programs/sponsor/', name: 'sponsor enquiry', read: true },
+    /* Ahead of the Cultural Fest intent on purpose: "fashion show" also matches nothing there,
+       but "I want to be on stage in the fashion show" matches both, and this is the specific one.
+       Score decides, not position (see the note above this list). */
+    { s: 89, re: /fashion ?show|ramp ?walk|walk the ramp|model(l?ing)?\b/i, path: '/programs/fashion-show-model/', name: 'Fashion Show registration', read: true },
     { s: 88, re: /(cultural|perform\w*|dance|sing|music|stage)/i, path: '/programs/cultural-fest-performer/', name: 'Cultural Fest performer registration', read: true },
     { s: 88, re: /short ?film|film ?entry|documentar/i, path: '/programs/short-film-entry/', name: 'Short Film Fest entry', read: true },
     { s: 86, re: /achievement award|nominate|nomination/i, path: '/programs/achievement-award/', name: 'Achievement Award nomination', read: true },
@@ -1377,13 +1428,20 @@
   function qa(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
   /* .fees and .terms are never clamped: prices and the conditions of taking part are the
      reason the visitor is on the page, so they must not sit behind a Read more on a phone. */
-  var SKIP = '.motto-c, form, .form, details, .pol, .policy, .crumbs, .kicker, .hint, .phhero__credit, .edition-tag, .regbox, .fd, .a11y, .vpanel, .mbar, .nav, .hfacts, .tmeta, .cookie, .fees, .terms';
+  /* .notice and .regsoon are never clamped either: a boxed notice is the one thing on the page
+     that must not sit behind a Read more on a phone. */
+  var SKIP = '.motto-c, form, .form, details, .pol, .policy, .crumbs, .kicker, .hint, .phhero__credit, .edition-tag, .regbox, .fd, .a11y, .vpanel, .mbar, .nav, .hfacts, .tmeta, .cookie, .fees, .terms, .notice, .regsoon';
   function clampAll() {
     qa('.more-btn').forEach(function (b) { b.parentNode.removeChild(b); });
     qa('.is-clamped, .is-open').forEach(function (p) { p.classList.remove('is-clamped', 'is-open'); });
     if (!phone.matches) return;
     qa('main p').forEach(function (p, i) {
       if (p.closest(SKIP) || !p.offsetParent || p.textContent.trim().length < 90) return;
+      /* A paragraph that holds buttons is a row of actions, not prose. Clamping one hides half the
+         buttons behind a "Read more" and, because the clamp is a -webkit-box, it also throws away
+         the gap between them so the pills end up touching. Seen on /sponsorship/ on a phone,
+         16 Nov 2026; the same markup is used on /sponsors/ and the registration pages. */
+      if (p.querySelector('.btn')) return;
       var lh = parseFloat(getComputedStyle(p).lineHeight) || 28;
       if (p.scrollHeight <= lh * 2.6) return;            // already 2 lines or less
       if (!p.id) p.id = 'rm-' + i;
@@ -1496,4 +1554,214 @@
   });
 
   render();
+})();
+
+
+/* ===================== Hero background video (home page only) =====================
+   The hero carries no src in the HTML: it is attached here, on window load, and only when
+   motion is allowed. A visitor who prefers reduced motion - or who picked "Reduce motion" in
+   the accessibility panel - downloads none of it, and hero-ai.jpg lies underneath the whole
+   time and is what they see instead.
+
+   MUTED IS NOT OPTIONAL AT THE START. Browsers refuse to autoplay a video with sound, so
+   unmuting before the first play() would leave the hero frozen on frame one. It therefore
+   starts muted every visit and the sound button turns the audio on afterwards - never the
+   other way round, and never remembered across pages: sound that comes back on by itself
+   on the next page load is the behaviour people hate most on a website.
+
+   The sound button ships hidden and is revealed only once the film is genuinely playing, so it
+   is never a button that does nothing. There is no pause button - the organiser asked for it to
+   go on 16 Nov 2026; see build/home-b.js for what that costs and what still stops the film. */
+(function () {
+  'use strict';
+  var v = document.querySelector('.phhero__vid[data-hero-src]');
+  if (!v) return;
+  var root = document.documentElement;
+  var snd = document.querySelector('[data-hero-sound]');
+  var ctls = document.querySelector('[data-hero-controls]');
+  var sec = v.closest ? v.closest('.phhero') : null;
+  var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (mq.matches || root.hasAttribute('data-a11y-motion') || root.hasAttribute('data-a11y-simple')) return;
+
+  function label(b, text) {
+    var t = b && b.querySelector('.phhero__vidbtn-t');
+    if (t) t.textContent = text;
+  }
+  function show(on) {
+    if (ctls) ctls.hidden = !on;
+  }
+  /* Give up on PLAYING the film - but leave the element exactly where it is. It used to hide the
+     video and fall back to the photograph behind it; since 17 Nov 2026 there is no photograph,
+     and the element itself carries the film's opening frame as its `poster`. Hiding it now would
+     strip the hero back to a bare gradient with white text on it. A poster shows for exactly as
+     long as the video has no frames of its own, which is the state this function describes, so
+     the right thing to do here is nothing but put the sound button away.
+     Reached only when the film genuinely cannot play - never for a stall, and never for a first
+     play() that the browser merely declined. */
+  function fail() {
+    show(false);
+    if (sec) sec.classList.remove('has-video');
+  }
+
+  /* THE PHOTOGRAPH IS HIDDEN ONLY ON `playing`, NOT WHEN THE DOWNLOAD STARTS.
+     This is the "image first, then the video" flicker reported on 17 Nov 2026. `has-video`
+     sets `visibility: hidden` on the hero photograph; it used to be added inside start(), the
+     instant the src was set, so for as long as the film took to produce a first frame - seconds
+     on a 9 MB file - the hero had neither picture nor video in it and the bare scrim showed
+     through. Waiting for `playing` means the photograph holds the frame until there is
+     genuinely something to replace it with, and the CSS cross-fades the two. */
+  v.addEventListener('playing', function () {
+    if (sec) sec.classList.add('has-video');
+    v.classList.add('is-live');
+    show(true);
+  });
+
+  function start() {
+    /* iOS Safari checks the muted PROPERTY, not the attribute, when it decides whether an
+       autoplay is allowed. The attribute is in the markup for the no-JS case; this is what
+       actually makes the phone play it. playsInline likewise - without it iOS takes the video
+       fullscreen instead of playing it in place. */
+    v.muted = true;
+    v.playsInline = true;
+    v.setAttribute('playsinline', '');
+    v.hidden = false;                 // must be in the layout BEFORE play(): iOS will not start a video it is not rendering
+    v.preload = 'auto';            // decided to play it, so stop being shy about buffering
+    v.src = chooseSrc();
+    attempt();
+  }
+
+  /* WHICH CUT OF THE FILM THIS VISITOR GETS.
+     The master is 9 MB at 1920x1080. On a phone link that is roughly a minute before anything
+     moves, which is what was reported on 17 Nov 2026. There is now a 1.70 MB 1280x720 cut of the
+     same 13 seconds beside it, and phones get that: 5.3x less to pull down, and still more
+     pixels than a 390px-wide hero band can show even at 3x.
+     THE TEST IS VIEWPORT WIDTH, NOT A CONNECTION GUESS. 860px is the breakpoint the rest of this
+     site already uses to mean "phone", it is the width the small cut was sized for, and unlike
+     effectiveType it cannot be wrong about what it is measuring - an earlier attempt to infer
+     link speed read a 3 Mbps connection as 1.04 and withheld the film from people who could
+     watch it. Desktop is deliberately left on the master: the organiser asked for this to change
+     on mobile only, and on broadband the 9 MB arrives in well under a second.
+
+     Measured on the VIEWPORT alone, through the same media query the stylesheet uses, so the
+     film matches the layout actually being drawn: if the hero is in its stacked phone form, the
+     phone cut is the right file for it. An earlier version also consulted screen.width to catch
+     a small device with a zoomed-out viewport; it was removed because screen.width is not
+     dependable - headless Chrome reports the host screen rather than the emulated device, which
+     quietly handed the small cut to desktop as well. One signal, the one the CSS already trusts. */
+  var SMALL_UP_TO = 860;
+  function chooseSrc() {
+    var small = v.getAttribute('data-hero-src-small');
+    if (!small) return v.getAttribute('data-hero-src');
+    var phone = window.matchMedia
+      ? window.matchMedia('(max-width: ' + SMALL_UP_TO + 'px)').matches
+      : (window.innerWidth || 9999) <= SMALL_UP_TO;
+    return phone ? small : v.getAttribute('data-hero-src');
+  }
+
+  /* A rejected play() is NOT a dead video. On a phone it usually means the browser wants the
+     data first, or a power-saving rule is in force for the moment. The old code treated the
+     first rejection as fatal and hid the film for the rest of the visit, which is most of why
+     it never appeared on mobile. Try again when the browser says it has enough to play, and
+     only give up after that. */
+  var tries = 0;
+  function attempt() {
+    var p = v.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(function () {
+        if (++tries <= 3) v.addEventListener('canplay', attempt, { once: true });
+        else fail();
+      });
+    }
+  }
+
+  /* A real, final decoding or network failure - not a stall. MEDIA_ERR_ABORTED is what a
+     browser reports when it abandons a fetch it started, which happens routinely on a flaky
+     mobile link, so it is not treated as fatal either.
+
+     BEFORE GIVING UP, FALL BACK TO THE MASTER. The small cut was produced by Chrome and is a
+     fragmented MP4. Every current phone browser plays that, iOS included - it is the same
+     shape of file HLS streams - but it is a newer container than the plain progressive MP4 the
+     master is, and it was not possible to test it on a real iPhone from here. So if a browser
+     rejects it as unsupported or undecodable, the 9 MB master is tried once instead: slower,
+     but it is the file that was already working. Only if THAT fails does the poster stay.
+     This costs nothing when the small cut works, which is the normal case. */
+  var swapped = false;
+  v.addEventListener('error', function () {
+    var code = v.error && v.error.code;
+    var small = v.getAttribute('data-hero-src-small');
+    if (!swapped && small && v.currentSrc && v.currentSrc.indexOf(small) > -1 &&
+        (code === 3 /* DECODE */ || code === 4 /* SRC_NOT_SUPPORTED */)) {
+      swapped = true; tries = 0;
+      v.src = v.getAttribute('data-hero-src');
+      return attempt();
+    }
+    if (code === 3) return fail();
+    if (++tries > 3) fail();
+  });
+
+  if (snd) {
+    snd.addEventListener('click', function () {
+      v.muted = !v.muted;
+      /* Unmuting a film the browser has stopped by itself - a background tab, a power-saving
+         rule - should start it again: the visitor has just asked to hear it, and silence from a
+         still frame reads as a broken button. */
+      if (!v.muted && v.paused) v.play();
+      snd.classList.toggle('is-muted', v.muted);
+      label(snd, v.muted ? 'Unmute' : 'Mute');
+      var live = document.getElementById('live');
+      if (live) live.textContent = v.muted ? 'Video sound off' : 'Video sound on';
+    });
+  }
+
+  /* WHEN TO FETCH 9 MB, AND WHETHER TO FETCH IT AT ALL.
+
+     NOT ON A LINK THAT CANNOT CARRY IT. The file is 9 MB - about twenty times the rest of the
+     home page put together - and on a slow connection it does not become a video, it becomes a
+     stutter that competes with the page for the whole visit. Where the browser tells us the
+     connection is poor, or the visitor has switched on Data Saver, the photograph is the better
+     page and not one byte of film is requested. Measured on a 1.6 Mbps link, 17 Nov 2026: the
+     film reached 1.8 seconds of playback in twelve, re-buffering five times.
+
+     NOT ON window.load EITHER, which is what produced the long gap on desktop: load waits for
+     every image on the page, so the film could not even begin until everything else had
+     finished. It now starts as soon as the hero photograph itself is done - that picture is the
+     page's largest contentful paint, so nothing that matters is delayed, and the film begins
+     seconds earlier. The 4 s timer is a backstop for a photograph that never fires either
+     event, so a cached or broken image cannot strand the video. */
+  /* WHO DOES NOT GET THE FILM. Two signals only, and both are the visitor telling us outright:
+     Data Saver switched on, and a 2g connection, which at 9 MB would be minutes of download for
+     a 13-second clip.
+
+     THE 3g BUCKET USED TO BE IN THIS LIST AND IS NOT ANY MORE (17 Nov 2026, organiser: the hero
+     "showing image instead of video"). effectiveType is a rounded guess from recent throughput,
+     not a measurement of what the link can do now, and Chrome hands out '3g' freely on
+     connections that play a 9 MB clip perfectly well - including, on this machine, one
+     reporting downlink 1.55 while the film ran without a stall. A visitor in that bucket got no
+     film at all and no way to ask for one, which is a worse failure than a few seconds of
+     buffering. 2g and Data Saver stay: those are unambiguous. */
+  var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if (conn && (conn.saveData === true || /(^|-)2g$/.test(conn.effectiveType || ''))) return;
+
+  /* WHEN IT STARTS. As soon as the hero photograph is painted - not on window.load, which waits
+     for every image on the page and left the photograph sitting there for seconds with the film
+     queued behind things nobody is looking at. The photograph is this page largest contentful
+     paint and is fetched eagerly, so by the time it is done the page has what it needs and the
+     film can have the bandwidth. The timer is a backstop: a cached image may fire no event at
+     all, and that must not strand the video.
+
+     WHAT THIS CANNOT FIX is the 9 MB itself. The browser needs roughly a second of video before
+     it can show a frame, so on any ordinary link the photograph is still what loads first - it
+     is simply there for a shorter time now. The real repair is a smaller file: the same clip at
+     2-3 MB would start almost at once. The MP4 is at least already faststart (its moov index is
+     in the first 16 KB, checked 17 Nov 2026), so the browser is not made to fetch the whole
+     thing before it can begin. */
+  var begun = false;
+  function begin() { if (begun) return; begun = true; start(); }
+  var heroImg = document.querySelector('.phhero__bg img');
+  if (!heroImg || heroImg.complete) begin();
+  else {
+    heroImg.addEventListener('load', begin, { once: true });
+    heroImg.addEventListener('error', begin, { once: true });
+  }
+  setTimeout(begin, 3000);
 })();
