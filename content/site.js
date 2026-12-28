@@ -97,18 +97,30 @@ const SITE = {
     endDate: '2027-04-14',
     datesLabel: '12 – 14 April 2027',
 
-    /* REGISTRATION IS STILL PAUSED (organiser, 11 Dec 2026; the new dates do not change it).
-       Every button that would have started a registration - the header Register button, the
-       ticket cards, the Register panel on each category page, the fee rows, the pass chooser,
-       the hero and CTA-band buttons, and the links that open the registration partner - is
-       replaced by regNote. Nothing is deleted: set registrationPaused to false and every one of
-       them comes back exactly where it was. The CATEGORY PAGES THEMSELVES STAY, so a visitor can
-       still read what each category is, what it costs and what the form will ask - only the way
-       in is closed.
+    /* REGISTRATION IS OPEN AGAIN, 28 Dec 2026. The pause that ran from 11 Dec 2026 is lifted and
+       every way in is back exactly where it was - the header Register button, the ticket cards,
+       the Register panel on each category page, the fee rows, the pass chooser, the hero and
+       CTA-band buttons, the Register page, the advertising and sponsorship buttons, and the
+       links that open the registration partner. Nothing had been deleted while it was paused;
+       this one flag put them all back.
 
-       THE WORDING NO LONGER SAYS "POSTPONED". The expo has its dates; the only thing a reader
-       needs from this sentence now is that the forms are not open yet. */
-    registrationPaused: true,
+       CHECKED BEFORE FLIPPING IT, because the whole site depends on one external host and
+       nothing here falls back (see content/tickets99-links.js at BUY). All 19 distinct booking
+       URLs the site can produce - the 12 in DIRECT_LINKS, the second Sponsor link, the three
+       advertising links and the seminar, matrimonial and Cultural Fest links in content/fees.js
+       - were fetched on 28 Dec 2026: every one answered 200 on register.abilitiesindiaexpo.com
+       with no redirect, and each one rendered its OWN category rather than the whole-catalogue
+       fallback a bad token produces. Verified by the ticket names served in each page (Visitor;
+       Job Seeker; the six exhibitor stall sizes; both awards; the six sponsor tiers; the three
+       workshop slots; B2B and Investors Meet; SHORT FILM FEST; the three special sponsorships;
+       standees, digital standees and AD slots; the VIP and Delegate pass options; MATRIMONIAL
+       SERVICES REGISTRATION; Music, Music group, Group Dance and Fashion Show). The booking
+       site's own title now reads "Abilities India Expo 2027 2nd Edition", so it carries the
+       April 2027 dates too. Re-run that check before any future launch; do not assume it.
+
+       TO PAUSE AGAIN: set this back to true. regStatus and regNote below are kept for exactly
+       that, and are what every gated button prints in place of itself. */
+    registrationPaused: false,
     regStatus: 'Registration opens soon',
     regNote: 'Online registration opens soon.',
 
